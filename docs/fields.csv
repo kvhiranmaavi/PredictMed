@@ -1,0 +1,38 @@
+feature,meaning,origin,train_missing,test_missing,fill_if_missing
+baseline_age,Age in years at enrollment,observed,0,0,
+baseline_sex_code,Workbook gender code 1 male 2 female,observed,0,0,
+baseline_sbp,Systolic pressure,observed,9,4,135.5
+baseline_bmi,Body mass index,observed,64,18,23.50780533
+baseline_hemoglobin,Hemoglobin,observed,1,1,12.4
+baseline_albumin,Serum albumin,observed,3,5,4.0
+baseline_creatinine,Serum creatinine,observed,0,0,
+baseline_upcr,Urine protein to creatinine ratio,observed,37,12,0.5267942584
+baseline_hypertension,Hypertension indicator,observed,0,0,
+baseline_diabetes,Diabetes indicator,observed,0,0,
+baseline_cvd,Cardiovascular disease indicator,observed,0,0,
+baseline_raasi,RAAS inhibitor use,observed,0,0,
+baseline_ccb,Calcium channel blocker use,observed,0,0,
+baseline_diuretic,Diuretic use,observed,0,0,
+baseline_log1p_upcr,Natural log of one plus UPCR,derived,37,12,0.4231702322
+egfr_m0,Study eGFR month 0,observed,0,0,
+egfr_m6,Study eGFR month 6,observed,0,0,
+egfr_m12,Study eGFR month 12,observed,0,0,
+egfr_change_12m,Month 12 minus month 0,derived,0,0,
+egfr_change_pct,Signed percent change from month 0,derived,0,0,
+egfr_change_recent_6m,Month 12 minus month 6,derived,0,0,
+egfr_sd,Sample standard deviation across visits,derived,0,0,
+lmm_slope_year,Individual mixed model slope per year,derived,0,0,
+recent_drop_gt20pct,Over 20 percent fall between months 6 and 12,derived,0,0,
+repeated_low_egfr,Both months 6 and 12 below 60,derived,0,0,
+g_band_m12,GFR category code at month 12 per README,derived,0,0,
+g_band_worsened,Lower GFR category vs month 0,derived,0,0,
+baseline_occult_blood,Urinary occult blood source code,observed,7,2,0.0
+baseline_upcr_missing,Missing UPCR flag,derived,0,0,
+baseline_sbp_missing,Missing blood pressure flag,derived,0,0,
+baseline_diabetes_and_htn,Diabetes and hypertension both present,derived,0,0,
+egfr_min,Lowest eGFR,derived,0,0,
+egfr_max,Highest eGFR,derived,0,0,
+egfr_mean,Average eGFR,derived,0,0,
+egfr_max_drop_pct,Largest adjacent percent decline or zero,derived,0,0,
+g_transition_count,Count of changes between adjacent G bands,derived,0,0,
+egfr_below60_count,Count of readings below 60,derived,0,0,
