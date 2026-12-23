@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PredictMed Detection integration response, synthetic prototype v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["interface_version", "request_id", "trigger", "engine", "research_only", "prediction_dispatch_allowed", "assessment"],
+  "properties": {
+    "interface_version": {"const": "detection-integration-v1"},
+    "request_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$"},
+    "trigger": {"enum": ["manual", "record_changed", "scheduled_reassessment"]},
+    "engine": {"enum": ["python", "langgraph"]},
+    "research_only": {"const": true},
+    "prediction_dispatch_allowed": {"const": false},
+    "assessment": {"type": "object", "description": "The unchanged detection_output.schema.json response, validated separately."}
+  }
+}

@@ -1,0 +1,4 @@
+pydantic
+jsonschema
+python-dateutil
+pytest
