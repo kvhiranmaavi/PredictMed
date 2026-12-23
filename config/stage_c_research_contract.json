@@ -1,0 +1,18 @@
+{
+  "contract_version": "stage-c-synthetic-research-v1",
+  "model_profile": "rsf-jsn2009-36-research-v1",
+  "dataset_manifest_sha256": "1c57f9d22c9c6dd046e8b095e51a783a6bec753b9a6d53fed9a14cb5065fa6e6",
+  "runtime_files": {
+    "canonical/Stage_C_Canonical.json": "1b7db74053059e85ea240f2e68dafb153dbcffb83d2b774d61f1bb355568c3b9",
+    "canonical/patient_dataset.schema.json": "e56fc0662a6f5ebf4fe75498aac3a242d59986a2bcb9add8be4233b4d7791e97",
+    "model_input/patients.csv": "3103b92226173b83f80754224937c1b307a5c15e3ef64a12cb4c5c1c5c179d46",
+    "model_input/laboratory_results.csv": "dbdce7ff31b96ea3dda391d750073401ea69c6f9c67b15e8b942dbcbe1de2808",
+    "model_input/baseline.csv": "210b9478302591b7367fa94a83e568acbaefde4ee797b27ba1545bb828840745",
+    "model_input/clinical_events.csv": "2e78c04f8a782740d3e4349bcb2993f3c51aad4fea8f4622bf2ab6f97dff2179"
+  },
+  "cutoff": "2026-12-22T23:59:00+05:30",
+  "baseline_anchor": "2025-12-22",
+  "fixture_endpoint_version": "stage-c-fictional-endpoint-v1-unapproved",
+  "clinical_dispatch_authorized": false,
+  "scope": "Pinned Stage C fictional research only; nonacute chronic clinical review retained, never clinical authorization"
+}
