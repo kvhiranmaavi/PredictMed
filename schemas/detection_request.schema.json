@@ -21,7 +21,7 @@
     },
     "patient_id": {
       "type": "string",
-      "pattern": "^SYN-[A-Za-z0-9_-]+$"
+      "pattern": "^(?:SYN-[A-Za-z0-9_-]+|PM-B-[0-9]{4})$"
     },
     "as_of_at": {
       "type": "string",
