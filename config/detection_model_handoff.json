@@ -1,0 +1,12 @@
+{
+  "profile": "rsf-jsn2009-36-research-v1",
+  "model_source_revision": "45aa9eeab0ce1ad249e4be6043664331b4f2f661",
+  "rsf_sha256": "ca858dd140f47e81eab3af586bb6ed3e9ef33843f2b82e7051a1db61538b67c9",
+  "selected_feature_count": 36,
+  "equation": "JSN2009",
+  "required_calendar_months": [0, 6, 12],
+  "prediction_horizon_months": 12,
+  "eligibility_authority": "Layer 1 and model owner",
+  "clinical_dispatch_authorized": false,
+  "status": "research_interface_only"
+}
