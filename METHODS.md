@@ -1,0 +1,37 @@
+# Analysis contract
+
+### Source boundary and endpoint
+
+The workbook in the linked archive is authoritative for this run. The original Dryad export was not supplied separately. Source identifiers are joined using source/linkage.csv. We verify the baseline columns, scheduled values, progression times and labels against the packaged clinical tables. Only clinical baseline and month 0, 6, 12 records enter the survival predictors. Training includes patients still under observation without a prior recorded progression at month 12 who have complete scheduled history. Source enrollment and outcome codes retain their original meanings. Eligibility for incoming patients never uses future follow-up.
+
+At month 12, estimate the probability of the workbook progression event during (12,24] months from enrollment. Progression is the first recorded loss-flag or RRT event. The study defines >50% loss or dialysis. Raw follow-up creatinine is unavailable, so the threshold inequality and complete clinical equivalence of RRT cannot be independently reconstructed. The source flag progression_within_12m is prohibited. Follow-up is capped at month 24. Censoring uses workbook progression follow-up, with no separate competing-death model. Predicted risk is not the percentage of eGFR that will be lost. External validation and competing-risk assessment are outstanding.
+
+### Layer 1
+
+JSN uses 194 × Cr^−1.094 × age^−0.287 with factor 0.739 for gender code 2. Source month 0 is independently checked. Months 6 and 12 retain source eGFR under the published study method assumption. No reverse calculation, fabricated clinical visit dates or automatic substitution of CKD-EPI. Age uses completed years. The incoming adapter honors collection and availability dates through the inclusive prediction date, retaining one year. Units are an explicit UCUM-style allowlist in incoming.py, not a comprehensive terminology service. Unsupported units, conflicts, invalid results and assay uncertainty are flagged. Only IDMS-labelled creatinine or compatible JSN2009 reported results support the JSN timeline. Same-day conflicts trigger review. Missing UACR remains unknown unless paired same-specimen urine values allow calculation. UPCR never substitutes for UACR.
+
+G cutoffs are 15, 30, 45, 60 and 90. A1 is below 30, A2 includes 30 through 300 and A3 is above 300 mg/g. Grid values are contextual, not diagnoses. Chronicity describes a trailing abnormal run spanning at least three calendar months (nominal months on the cohort), separately for eGFR below 60 and UACR at least 30. Intervening normal observations break the run. AKI context prompts review. Underage records, dialysis or transplant are outside scope. A consecutive fall greater than 20% flags review independently of the medication model. The incoming adapter is deliberately more restrictive than retrospective training. Review thresholds are engineering defaults, not clinical triage policies.
+
+### Layer 2
+
+REML fits population intercept and slope and correlated individual intercept and slope effects. For design Z, random covariance D and residual variance v, conditional covariance is inverse(inverse(D) + Z'Z/v). Empirical Bayes deviations equal this covariance times Z'(y-X beta)/v. The intervals are conditional approximations with fitted population parameters held fixed. Equal visit schedules can give identical uncertainty. Residual warnings use absolute standardized residual above 3. One reading yields no slope. Two yield a preliminary slope. A span under 0.25 years is flagged. Irregular visits use elapsed days/365.25. Scheduled records use nominal years. Only complete supported schedules are scored. Inspect lmm.json for optimizer attempts, warnings and covariance. Failure to find a converged, numerically positive covariance stops the clinical fit.
+
+Feature construction in features.py retains the 37 original concepts and 12 extra candidates. eGFR SD and coefficient of variation use the population divisor for this implementation. Age, sex, vital signs, baseline labs, binary comorbidity and medication codes come from clinical/baseline.csv. Derived values use no later than month 12. The model uses training medians and missingness indicators. Four families compare the original concepts, expanded list, compact list and no LMM terms. Within each fit constant and rank-equivalent features are removed. Compact selection uses absolute Spearman correlation ≥0.95 with latest eGFR, slope and UPCR first. Other sets remove only near-perfect rank equivalence. Compare matched fixed configurations in search.csv. Permutation diagnostics use one validation shuffle per selected column and are never used to retune. No simulated UACR or medication-derived feature enters the forest.
+
+### Piecewise demonstration
+
+Synthetic medication records only. Actual recorded starts, restart and dose-change dates anchor episodes bounded by the next event. Unknown starts, other concurrent medications, AKI, conflicting records or insufficient history produce explicit statuses. A minimum of two prior results with one in the last 45 days, one early result and two later results separated by 28 days is required. The early period is 14 days for SGLT2i and 28 for ACEi/ARB. These are configurable demonstration windows. No confirmation of drug ingestion or causality is possible.
+
+The continuous spline has pre-start time, a capped early ramp, and post-window time. Fixed terms include all phases. Episode random effects cover level, early change and later slope. Empirical pre-slope is separately reported. Initial change uses the early minimum relative to the last prior result. Recovery fraction can exceed 100%. Pattern labels are descriptive rules on repeated measurements with a one-unit tolerance. The fitted estimates are separately labeled. No medication alert clears a safety flag. Fewer than six usable episodes or unstable fits prevent model estimates. No cross-patient clinical validity is claimed. Synthetic UACR trend uses a log1p annual slope.
+
+### Layer 3
+
+Seed 42. Five outer patient folds (seed 43), three inner folds (seed 42), event stratified. Each inner split independently fits the LMM, imputers, rank screen and forest. The default compares four matched 400-tree configurations and eight sampled parameter configurations. Candidate ranges and sampling are in training.py. For each fit, choose minimum mean inner fixed-horizon IPCW Brier loss. Case weight uses censoring survival just before event time, controls just before 12 months. Tied events precede dropouts. Early censored patients contribute zero weight and remain in the denominator. Administrative censoring does not remove month-12 events or known controls. Independent censoring is assumed.
+
+After saving one outer prediction per member, repeat inner selection on the full eligible cohort and refit. This differs from the earlier 629/118 split. All 747 records enter the final refit, so its own fitted scores cannot measure generalization. Internal cross-validation does not restore an untouched external test set. Final scoring thresholds, calibration, explainability, benchmark comparisons, confidence intervals and subgroup evaluation remain separate tasks.
+
+### Reference material
+
+- CKD-ROUTE study https://doi.org/10.1371/journal.pone.0190493
+- Dryad https://doi.org/10.5061/dryad.kq23s
+- KDIGO 2024 https://kdigo.org/guidelines/ckd-evaluation-and-management/

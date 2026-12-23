@@ -1,8 +1,22 @@
 .venv/
 __pycache__/
-*.pyc
-data/
-models/
-*.xlsx
+.ruff_cache/
+runs/
+PredictMed_Dataset*/
+*.zip
+*.joblib
 *.csv
-!docs/fields.csv
+*.xlsx
+
+# Private local research inputs and outputs
+reference_run/
+audit/
+corrections/*
+!corrections/*.py
+*.npz
+*.npy
+*.log
+evaluation.json
+evaluation.md
+.env*
+corrections/report.py

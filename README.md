@@ -1,54 +1,60 @@
-# PredictMed | VS Code project
+# PredictMed · Three-layer research project
 
-Open this folder in VS Code. The input is your modified PredictMed_ROUTE.xlsx. Keep the workbook and generated patient files private. No other ZIP is required. See docs/fields.csv for the 37 model inputs.
+Use the unchanged **PredictMed_Dataset_Linked.zip**. This checkout contains the Python implementation and tests. The fitted reference run is distributed separately. The dataset stays separate. Do not upload the project, trained models or outputs to public repositories.
 
-## First run on Windows
-Install 64-bit Python 3.12, VS Code and its Python extension. Open Terminal > New Terminal in the folder containing main.py. In PowerShell run
+## Start on Windows
 
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+1. Open the directory containing main.py in VS Code.
+2. Copy PredictMed_Dataset_Linked.zip beside main.py. If you extracted it already, place the PredictMed_Dataset directory containing manifest.json there instead. Keep only one copy next to the project. An explicit --data path takes precedence.
+3. Use 64-bit Python 3.12 and the VS Code PowerShell terminal. setup.cmd creates a local environment and installs pinned dependencies. Internet access is needed for installation.
 
-Choose Python Select Interpreter from the command palette and select the .venv interpreter. Open Run and Debug and run the numbered configurations in order, or use the commands below. No environment activation is needed for these commands.
+The full regression suite and replay require the matching private reference_run/ folder and corrections/original.npz. Obtain these separately from the project owner. For the commands below extract the linked dataset to PredictMed_Dataset beside main.py.
 
-## Run one step at a time
+```powershell
+.\setup.cmd
+$env:PREDICTMED_DATA = (Resolve-Path .\PredictMed_Dataset).Path
+.\test.cmd
+.\run.cmd replay --out reference_run
+```
 
-1. Clinical preprocessing
+The replay command requires the private fitted model. Look in reference_run/replay_predictions.csv for 12 fictional patients. Scores are research outputs. Never load joblib files from untrusted sources.
 
-       .\.venv\Scripts\python.exe main.py layer1
+## Train from scratch
 
-   Read src/layer1/harmonize.py for the CKD-EPI 2021 baseline calculation, src/layer1/classify.py for G categories and src/targets.py for the 12-month landmark. Check data/layer1/timeline.csv and eligibility.csv. Expect 1,138 members and 747 eligible for training or testing. Only baseline has creatinine, so longitudinal calculations use the original study eGFR values. UPCR remains distinct from UACR. Repeated low eGFR is a feature, not a diagnosis.
+```powershell
+.\run.cmd all
+.\.venv\Scripts\python.exe verify_run.py runs/research
+```
 
-2. Deterioration and features
+This runs the entire pipeline including the full search, saves the models and replays the synthetic cases. A second training run requires a fresh directory, e.g. .\run.cmd all --out runs/second. A failed or interrupted training directory is preserved. Use another directory to restart. Use --jobs 1 on a low-memory computer. Expect many forest fits. For a short execution test only, use .\run.cmd smoke --out runs/quick. Never present smoke model outputs as results.
 
-       .\.venv\Scripts\python.exe main.py layer2
+If your dataset is elsewhere, use .\run.cmd all --data "C:\path\PredictMed_Dataset_Linked.zip". For tests set $env:PREDICTMED_DATA to the same file path.
 
-   src/layer2/lmm.py estimates patient slopes. src/features.py builds the 37 model columns. Inspect data/layer2/candidates.csv and data/model_37/train_X.csv. The mixed model and median fills are learned only on 629 training histories. The remaining 118 are held out. The first column, member_key, joins records and is never an input feature. Hashes are pseudonyms only.
+On Linux or macOS use Python 3.12 in a virtual environment, python -m pip install -r requirements.txt, python -m unittest discover -s tests -v, python main.py all and python verify_run.py runs/research.
 
-3. Train the model
+## Commands
 
-       .\.venv\Scripts\python.exe main.py train
+| Command after main.py | What runs |
+|---|---|
+| audit | Verify the package, workbook, eligible cohort, history and endpoints |
+| demo | Audit, clinical trend fit and synthetic workflow processing without a survival forest |
+| smoke | Reduced two-by-two CV, tiny forests and full simulation |
+| train | Full nested training and export only |
+| replay --out reference_run | Reuse the packaged model and run simulated workflows |
+| all | Full training followed by simulation and replay |
 
-   src/layer3/train_rsf.py trains 400 trees using train_X.csv and train_y.csv. The output is models/forest.json and models/report.json. The portable export predicts at the 12-month horizon. Performance evaluation remains pending. The internal export check confirms matching scores on training records only.
+The project checks hashes in the dataset manifest. Follow-up equation evidence is limited. See METHODS.md for assumptions. The code does not overwrite an existing models folder when fitting. Audit and simulation reports in an existing output directory can be refreshed.
 
-4. Separate demonstration and checks
+## Read the outputs
 
-       .\.venv\Scripts\python.exe main.py demo
-       .\.venv\Scripts\python.exe -m unittest discover -s tests
+- source_audit.json and eligibility.csv describe source reconciliation and exclusions.
+- clinical_timeline.csv contains the real scheduled observations. Chronicity is recorded as of the landmark.
+- models/training_report.json, hyperparameters.json and selected_features.json record the fitted model. Search.csv contains internal selection losses. No fixed accuracy target or classification cutoff is used.
+- models/outer_predictions.csv holds one out-of-fold score per clinical member. Keep it separate from fitted predictions when evaluating.
+- models/individual_trends.csv, lmm.json, candidate_features.csv, spearman_abs.csv and feature_schema.json describe the final refit. These files must never be used as pre-fitted inputs to a new validation fold.
+- workflow_timeline.csv, workflow_readiness.csv, measurement_audit.csv and workflow_trends.csv are the fictional laboratory outputs. The audit includes excluded records for traceability, never use it as model input.
+- medication_episodes.csv and piecewise_demo.json contain simulated medication patterns, uncertainty and warnings.
+- replay_predictions.csv contains the separate 12 linked fictional cases. The supplied care_events table is downstream of prediction.
+- See INFERENCE.md for the standalone batch command.
 
-   src/simulation/members.py generates 120 fictional insurance members. src/layer2/piecewise.py estimates medication-phase trends for eligible simulated cases only. src/simulation/hybrid.py pairs simulated attributes with the development histories in data/hybrid_demo. The 53-column scenario file cannot be used to validate real predictive performance. Nothing in these demo folders enters RSF training.
-
-To rebuild all four steps in sequence use
-
-    .\.venv\Scripts\python.exe main.py all
-
-For macOS or Linux use python3.12 -m venv .venv and replace the Windows interpreter path in subsequent commands with .venv/bin/python. Rerunning a stage overwrites its generated output. Rerun subsequent stages after changing earlier code. Do not use Python optimization flags.
-
-## Optional prediction smoke test
-Use only prepared input in the exact format of train_X.csv. The destination must be a new file.
-
-    .\.venv\Scripts\python.exe -m src.layer3.predict data/model_37/train_X.csv data/example_scores.csv
-
-## What the experiment means
-CKD-ROUTE, Iimori et al., https://doi.org/10.5061/dryad.kq23s . The supplied modified workbook was not checked against the untouched archive. Data from months 0, 6 and 12 predict progression recorded after month 12 through month 24. The study event is over 50% eGFR loss from enrollment or dialysis initiation. The reference value does not reset at month 12. Event-free patients with short observation periods are censored. Death is treated as censoring in this prototype, so estimates are not competing-risk adjusted. Do not use for clinical decisions. The holdout has only 11 events. Refit all learned preprocessing within training folds during tuning.
-
-The four agents, payer integrations and clinical deployment are separate future work. This project implements the data and model pipeline. The source workbook remains unchanged and contains all follow-up periods. The code limits prediction features to the first year.
+The reference_run folder is private research material. It contains model artifacts and member-level derived data. Agents, backend, dashboard and formal evaluation/benchmarking are separate later work. No medical decisions are authorized.
