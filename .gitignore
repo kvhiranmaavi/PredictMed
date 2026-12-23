@@ -20,3 +20,4 @@ evaluation.json
 evaluation.md
 .env*
 corrections/report.py
+followup_results/

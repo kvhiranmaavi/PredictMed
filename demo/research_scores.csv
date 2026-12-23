@@ -1,0 +1,13 @@
+member_key,as_of,synthetic_only,eligibility,risk_12m,sudden_drop_review
+B000,2026-01-01,True,clinical_review,,True
+B001,2026-01-01,True,research_scored,0.31,False
+B002,2026-01-01,True,research_scored,0.11,False
+B003,2026-01-01,True,research_scored,0.53,False
+B004,2026-01-01,True,research_scored,0.45,False
+B005,2026-01-01,True,research_scored,0.25,False
+B006,2026-01-01,True,research_scored,0.32,False
+B007,2026-01-01,True,research_scored,0.07,False
+B008,2026-01-01,True,research_scored,0.55,False
+B009,2026-01-01,True,research_scored,0.2,False
+B010,2026-01-01,True,research_scored,0.16,False
+B011,2026-01-01,True,data_review,,False

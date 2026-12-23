@@ -1,0 +1,17 @@
+{
+  "B001": {
+    "member_key": "B001",
+    "as_of": "2026-01-01",
+    "synthetic_only": true,
+    "shap": {
+      "member_key": "B001",
+      "predicted_risk": 0.31,
+      "reference_probability": 0.11,
+      "contributions": {
+        "egfr_change_pct": 0.13,
+        "egfr_m12": 0.08,
+        "baseline_upcr": -0.01
+      }
+    }
+  }
+}

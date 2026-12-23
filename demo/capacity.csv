@@ -1,0 +1,4 @@
+nurse_id,team_id,work_date,shift_minutes,already_booked_minutes,is_synthetic
+N1,T1,2026-01-01,240,240,1
+N2,T1,2026-01-01,240,180,1
+N3,T1,2026-01-01,240,90,1

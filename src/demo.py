@@ -14,7 +14,7 @@ from .layer2.piecewise import episodes
 from .layer3.training import dump, predict
 
 
-def score_ready(patients, labs, base, events, models, *, mode="clinical"):
+def score_ready(patients, labs, base, events, models, *, mode="clinical", on_scored=None):
     provenance(mode, patients, labs, base, events)
     if mode == "clinical":
         require(events is not None, "Clinical event history required")
@@ -70,10 +70,12 @@ def score_ready(patients, labs, base, events, models, *, mode="clinical"):
                 <= 0.1,
                 "baseline_disagreement",
             )
-            x, _ = transform(b, h, prep)
+            x, diagnostics = transform(b, h, prep)
             inputs = forest_input(x, prep, fields, rsf)
             mem.at[i, "risk_12m"] = predict(rsf, inputs)[0]
             mem.at[i, "eligibility"] = "research_scored"
+            if on_scored is not None:
+                on_scored(row.member_key, inputs, diagnostics, rsf)
         except (ValueError, KeyError) as exc:
             mem.at[i, "reason"] = str(exc)
             mem.at[i, "eligibility"] = "withheld: " + str(exc)

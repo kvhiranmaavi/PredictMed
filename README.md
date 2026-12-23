@@ -58,3 +58,23 @@ The project checks hashes in the dataset manifest. Follow-up equation evidence i
 - See INFERENCE.md for the standalone batch command.
 
 The reference_run folder is private research material. It contains model artifacts and member-level derived data. Agents, backend, dashboard and formal evaluation/benchmarking are separate later work. No medical decisions are authorized.
+
+## Research agents
+
+Clinical reasoning, care prioritization and follow-up live in predictmed_agents.
+All outputs require human review. The demo directory contains synthetic unit
+fixtures only. Run the agent tests from the repository root with
+
+    python -m unittest test_predictmed_agents test_followup
+
+For a full synthetic replay, supply the linked simulation directory and an unused
+output directory. The runner expects trusted local frozen artifacts under
+reference_run/models. These artifacts and the linked dataset are excluded from Git.
+
+    python followup_replay.py PATH_TO_SIMULATION runs/followup_new
+
+The replay uses a synthetic SHAP background and fixture-only timing settings.
+It treats date-only records as UTC midnight and holds modified requests without
+explicit revised approval. It performs no external actions. See the
+[backend contract](BACKEND_FOLLOWUP.md) for authentication and persistence duties.
+Synthetic checks do not establish clinical validity.
