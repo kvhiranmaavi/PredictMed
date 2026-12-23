@@ -6,6 +6,7 @@ service. No test harness, model adapter, persistence or side effects are exposed
 from __future__ import annotations
 import copy
 import json
+import re
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from .data_loader import ROOT, DEFAULT_SCHEMA, PatientDataLoader, DatasetError, read_json
@@ -116,7 +117,7 @@ def synthetic_patient_bundle(dataset: dict, patient_id: str) -> dict:
     Not a database ingestion adapter. Backend must fetch all relevant versions
     and linked rows under a consistent read; absence is not a negative fact.
     """
-    if dataset.get("data_origin") != "synthetic" or not patient_id.startswith("SYN-"):
+    if dataset.get("data_origin") != "synthetic" or not re.fullmatch(r"(?:SYN-[A-Za-z0-9_-]+|PM-B-[0-9]{4})", patient_id):
         raise IntegrationError("SYNTHETIC_ONLY", "Fixture helper is synthetic-only.")
     selected = {k: copy.deepcopy(v) for k, v in dataset.items() if k != "tables"}
     selected["tables"] = {name: [copy.deepcopy(row) for row in rows if row["patient_id"] == patient_id]
