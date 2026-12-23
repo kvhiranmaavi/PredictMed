@@ -1,0 +1,11 @@
+{
+  "contract_version": "automatic-synthetic-research-v1",
+  "model_profile": "rsf-jsn2009-36-research-v1",
+  "scope": "pinned B000-B011 fictional baseline-linked release only",
+  "baseline_mapping": "exact fixture baseline by member_key and original month-zero anchor only",
+  "layer1_readiness_required": "schedule_ready",
+  "baseline_check_required": "passed",
+  "clinical_dispatch_authorized": false,
+  "clinical_owner_approval": "pending",
+  "workflow_S_cases": "not in scope: no verified compatible baseline mapping"
+}
