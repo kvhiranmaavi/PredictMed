@@ -3,13 +3,13 @@ export type TokenProvider=()=>string|null|undefined|Promise<string|null|undefine
 export class ApiError extends Error { constructor(public status:number,message:string){super(message)} }
 const message=(status:number)=>status===401?'Session missing or expired. Open this workspace from the parent application.':status===403?'This account is not an authorized research reviewer.':status===503?'Research service unavailable or disabled. Verify the backend configuration.':status===404?'No persisted record found.':status===409?'Request ID already used with different inputs.':status===422?'The backend rejected this assessment request. Check the timestamp and input contract.':'Backend request failed ('+status+').'
 export class PredictMedApi {
- constructor(private base='/api/v1',private token?:TokenProvider){}
+ constructor(private base='/api/v1',private token?:TokenProvider,private onUnauthorized?:()=>void){}
  async request<T>(path:string,init:RequestInit={}):Promise<T>{
   const token=await this.token?.();
   const headers=new Headers(init.headers); headers.set('Accept','application/json'); if(init.body) headers.set('Content-Type','application/json'); if(token)headers.set('Authorization','Bearer '+token)
   let response:Response
   try {response=await fetch(this.base.replace(/\/$/,'')+path,{...init,headers,credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(20000)})}catch{throw new ApiError(0,'Cannot reach the backend. Check the API host and dev proxy.')}
-  if(!response.ok){let detail='';try{const json=await response.json();if(response.status===422&&typeof json.detail?.code==='string') detail=' ('+json.detail.code+')'}catch{}throw new ApiError(response.status,message(response.status)+detail)}
+  if(!response.ok){if(response.status===401)this.onUnauthorized?.();let detail='';try{const json=await response.json();if(response.status===422&&typeof json.detail?.code==='string') detail=' ('+json.detail.code+')'}catch{}throw new ApiError(response.status,message(response.status)+detail)}
   try{return await response.json() as T}catch{throw new ApiError(0,'Expected a JSON API response. Check the proxy and API prefix.')}
  }
  async optional<T>(path:string):Promise<T|null>{try{return await this.request<T>(path)}catch(e){if(e instanceof ApiError&&e.status===404)return null;throw e}}

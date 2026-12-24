@@ -137,11 +137,11 @@ function MemberDetail({member,mode,api,runId,initialTab,back,onDemoReassess,demo
  </>
 }
 
-export interface PredictMedProps {embedded?:boolean;mode?:Mode;initialMode?:Mode;apiBase?:string;getAccessToken?:TokenProvider;workspaceLabel?:string;initialPage?:Page}
-export function PredictMed({embedded=false,mode:controlledMode,initialMode='demo',apiBase='/api/v1',getAccessToken,workspaceLabel='Clinical Review Workspace',initialPage='overview'}:PredictMedProps){
+export interface PredictMedProps {embedded?:boolean;mode?:Mode;initialMode?:Mode;apiBase?:string;getAccessToken?:TokenProvider;onUnauthorized?:()=>void;workspaceLabel?:string;initialPage?:Page}
+export function PredictMed({embedded=false,mode:controlledMode,initialMode='demo',apiBase='/api/v1',getAccessToken,onUnauthorized,workspaceLabel='Clinical Review Workspace',initialPage='overview'}:PredictMedProps){
  const [internalMode,setInternalMode]=useState<Mode>(initialMode),mode=controlledMode??internalMode
  const [page,setPage]=useState<Page>(initialPage),[demo,setDemo]=useState(createDemo),[live,setLive]=useState<WorkspaceData>(empty),[loading,setLoading]=useState(false),[error,setError]=useState(''),[selection,setSelection]=useState<{id:string;tab:'overview'|'findings'|'prediction'|'history'}|null>(null),[mobileNav,setMobileNav]=useState(false),[decisions,setDecisions]=useState<Record<string,ReviewEntry[]>>({}),[demoHistory,setDemoHistory]=useState<Record<string,AssessmentRun[]>>({})
- const api=useMemo(()=>new PredictMedApi(apiBase,getAccessToken),[apiBase,getAccessToken])
+ const api=useMemo(()=>new PredictMedApi(apiBase,getAccessToken,onUnauthorized),[apiBase,getAccessToken,onUnauthorized])
  const loadId=useRef(0)
  const reload=useCallback(async()=>{const id=++loadId.current;if(mode==='demo'){setLoading(false);setError('');return}setLoading(true);setError('');setLive(empty);try{const d=await api.overview();if(id===loadId.current)setLive(d)}catch(e){if(id===loadId.current){setError((e as Error).message);setLive(empty)}}finally{if(id===loadId.current)setLoading(false)}},[api,mode])
  useEffect(()=>{void reload();return ()=>{loadId.current++}},[reload])
