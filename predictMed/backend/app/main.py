@@ -4,6 +4,8 @@ import logging
 from fastapi import FastAPI
 
 from app.api.datasets import router as datasets_router
+from app.api.agents import router as detection_router
+from app.api.predictions import router as predictions_router
 from app.api.auth import router as auth_router
 from app.api.health import router as health_router
 from app.api.patients import router as patients_router
@@ -35,3 +37,5 @@ app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(datasets_router, prefix="/api/v1")
 app.include_router(patients_router, prefix="/api/v1")
+app.include_router(detection_router, prefix="/api/v1")
+app.include_router(predictions_router, prefix="/api/v1")

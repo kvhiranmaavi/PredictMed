@@ -11,7 +11,7 @@ import json
 import math
 from pathlib import Path
 
-from src.layer3.predict import risk
+from agents.legacy_route.layer3.predict import risk
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_COLUMNS = (
@@ -126,7 +126,7 @@ class ResearchModel:
         """
         import numpy as np
         import pandas as pd
-        from src.features import engineer
+        from agents.legacy_route.features import engineer
         if set(baseline) != set(BASELINE_COLUMNS):
             raise ValueError("Expected exact ROUTE baseline columns")
         for k, v in baseline.items():

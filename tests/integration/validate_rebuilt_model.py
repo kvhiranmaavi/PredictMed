@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from agents.inference_adapter import BASELINE_COLUMNS, ResearchModel, ROOT
-from src.features import engineer
+from agents.legacy_route.features import engineer
 
 
 def audit(root):
