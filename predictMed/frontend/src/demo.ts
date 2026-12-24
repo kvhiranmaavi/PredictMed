@@ -1,0 +1,34 @@
+import type {Assessment,Finding,Member,Route,Eligibility,WorkspaceData,PredictionRecord,AssessmentRun} from './types'
+const cutoff='2026-12-22T23:59:00+05:30'
+const profiles:{status:string;gfr:string|null;acr:string|null;history:number;routes:Route[];eligibility:Eligibility;risk:number|null;risks:string[];reason:string;action:string;urgent?:boolean}[]=[
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G3b',acr:'A2',history:3,routes:['CLINICAL_REVIEW'],eligibility:'unresolved',risk:.72,risks:['Diabetes','Hypertension'],reason:'Chronic review finding retained',action:'Review recorded kidney function and follow-up needs.'},
+ {status:'CKD_NOT_ESTABLISHED',gfr:null,acr:null,history:0,routes:['SCREENING_REVIEW','TESTING_GAP_REVIEW','INSUFFICIENT_HISTORY'],eligibility:'insufficient_history',risk:null,risks:['Diabetes'],reason:'NO_DOCUMENTED_KIDNEY_TESTS',action:'Verify available external records and existing orders.'},
+ {status:'POSSIBLE_UNDIAGNOSED_CKD',gfr:'G3a',acr:null,history:1,routes:['CLINICAL_REVIEW','TESTING_GAP_REVIEW'],eligibility:'insufficient_history',risk:null,risks:['Hypertension'],reason:'INSUFFICIENT_CHRONICITY_EVIDENCE',action:'Review chronicity evidence and missing assessment data.'},
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G3a',acr:'A2',history:3,routes:['NO_ACTION_REQUIRED'],eligibility:'unresolved',risk:.18,risks:['Diabetes'],reason:'RESEARCH_CONTRACT_ONLY',action:''},
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G4',acr:'A3',history:2,routes:['CLINICAL_REVIEW','ALTERNATIVE_CARE_PATHWAY'],eligibility:'safety_hold',risk:null,risks:['Hypertension'],reason:'CLINICAL_SAFETY_HOLD',action:'Escalate synthetic urgent flag for human review.',urgent:true},
+ {status:'CKD_NOT_ESTABLISHED',gfr:null,acr:null,history:0,routes:['PENDING_TEST_FOLLOWUP'],eligibility:'pending',risk:null,risks:['Diabetes'],reason:'PENDING_TEST_ORDER',action:'Track the documented pending test rather than duplicate outreach.'},
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G3b',acr:'A3',history:3,routes:['OVERDUE_TEST_REVIEW'],eligibility:'unresolved',risk:.46,risks:['Diabetes','Hypertension'],reason:'RESEARCH_CONTRACT_ONLY',action:'Review overdue monitoring evidence.'},
+ {status:'CKD_NOT_ESTABLISHED',gfr:'G2',acr:'A1',history:1,routes:['NO_ACTION_REQUIRED'],eligibility:'not_eligible',risk:null,risks:[],reason:'NO_DOCUMENTED_CKD',action:''},
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G3a',acr:null,history:3,routes:['TESTING_GAP_REVIEW'],eligibility:'unresolved',risk:.29,risks:['Hypertension'],reason:'RESEARCH_CONTRACT_ONLY',action:'Review missing albuminuria information independently of research scoring.'},
+ {status:'CKD_NOT_ESTABLISHED',gfr:null,acr:null,history:0,routes:['DATA_QUALITY_REVIEW','INSUFFICIENT_HISTORY'],eligibility:'unresolved',risk:null,risks:['Diabetes'],reason:'RECORD_COVERAGE_UNCERTAIN',action:'Verify record coverage before inferring a testing gap.'},
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G3a',acr:'A1',history:3,routes:['NO_ACTION_REQUIRED'],eligibility:'unresolved',risk:.08,risks:[],reason:'RESEARCH_CONTRACT_ONLY',action:''},
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G3b',acr:'A2',history:2,routes:['OVERDUE_TEST_REVIEW','INSUFFICIENT_HISTORY'],eligibility:'insufficient_history',risk:null,risks:['Diabetes'],reason:'SCHEDULE_NOT_READY',action:'Review monitoring and historical observation gaps.'},
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G4',acr:'A3',history:3,routes:['CLINICAL_REVIEW'],eligibility:'unresolved',risk:.58,risks:['Diabetes','Hypertension'],reason:'RESEARCH_CONTRACT_ONLY',action:'Review documented chronic clinical findings.'},
+ {status:'CKD_NOT_ESTABLISHED',gfr:'G2',acr:null,history:1,routes:['TESTING_GAP_REVIEW'],eligibility:'not_eligible',risk:null,risks:['Diabetes'],reason:'NO_DOCUMENTED_CKD',action:'Review incomplete kidney-health assessment.'},
+ {status:'CKD_NOT_ESTABLISHED',gfr:null,acr:null,history:0,routes:['SCREENING_REVIEW','INSUFFICIENT_HISTORY'],eligibility:'insufficient_history',risk:null,risks:['Hypertension'],reason:'NO_DOCUMENTED_KIDNEY_TESTS',action:'Verify screening evidence.'},
+ {status:'DOCUMENTED_CONFIRMED_CKD',gfr:'G3b',acr:'A2',history:3,routes:['PENDING_TEST_FOLLOWUP'],eligibility:'pending',risk:null,risks:['Hypertension'],reason:'PENDING_TEST_ORDER',action:'Track pending results and reassess after availability.'}
+]
+export function createDemo():WorkspaceData {
+ const members:Member[]=profiles.map((p,i)=>{
+  const id='DEMO-'+String(i+1).padStart(4,'0'),aid='DEMO-ASMT-'+(i+1)
+  const findings:Finding[]=p.routes.filter(x=>x!=='NO_ACTION_REQUIRED').map((r,j)=>({finding_id:aid+'-F'+(j+1),rule_id:'DEMO-'+r,status:r==='PENDING_TEST_FOLLOWUP'?'pending':'review_required',evidence_refs:[id+'-FIXTURE-E'+(j+1)],recommended_action:p.action,missing_reasons:p.risk===null?[p.reason]:[]}))
+  const a:Assessment={assessment_id:aid,patient_id:id,as_of_at:cutoff,policy_profile:'fictional-ui-fixture',rule_version:'demo-v1',snapshot_hash:'demo-not-verified',clinical_assessment:{risk_indication:p.risks,ckd_status:p.status,chronicity_status:p.status==='DOCUMENTED_CONFIRMED_CKD'?'documented':'unresolved',acute_review_status:p.urgent?'urgent_review':'none_documented',gfr_category:p.gfr,albuminuria_category:p.acr,findings},prediction_eligibility:{status:p.eligibility,reason_codes:[p.reason],model_version:null,eligibility_function_version:null,valid_egfr_measurements:p.history},routes:p.routes,human_review_required:!!findings.length,next_reassessment_at:null}
+  const response={interface_version:'demo-fixture',request_id:aid,trigger:'manual',engine:'fictional fixture',research_only:true,prediction_dispatch_allowed:false,assessment:a}
+  const prediction:PredictionRecord={member_key:id,assessment_id:aid,run_id:'DEMO-RUN',snapshot_hash:a.snapshot_hash,bundle_sha256:'demo',research_status:p.risk===null?'withheld_before_model':'research_scored',research_risk_12m:p.risk,research_only:true,clinical_dispatch_authorized:false,detail:{member_key:id,detection:response,layer1:{eligibility:p.history===3?'schedule_ready':'not_ready',baseline_check:p.history===3?'passed':'not_checked'},research_decision:{status:p.risk===null?'withheld':'research_dispatch_ready',reason_codes:p.risk===null?[p.reason]:[],clinical_dispatch_authorized:false},research_model:p.risk===null?null:{score_source:'fictional UI fixture, no model run'},clinical_dispatch_authorized:false}}
+  const latest:AssessmentRun={run_id:aid,member_key:id,manifest_sha256:'demo',bundle_sha256:'demo',requested_by:'Demo fixture',recorded_at:cutoff,trigger_event_id:null,response}
+  const v=p.gfr==='G4'?24:p.gfr==='G3b'?37:p.gfr==='G3a'?51:76
+  const demoTrend=p.history?Array.from({length:p.history},(_,j)=>({date:['Dec 2025','Jun 2026','Dec 2026'][3-p.history+j],egfr:v+(p.history-j-1)*(i===0?9:3)})):undefined
+  return {id,assessment:a,prediction,latest,demoTrend}
+ })
+ return {members,summary:null}
+}
