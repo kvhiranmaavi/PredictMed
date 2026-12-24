@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: predictmed-research
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/ready
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: predictmed-research-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_MINUTES
+        value: "60"
+      - key: PREDICTMED_ADMIN_USERNAME
+        value: demo-admin
+      - key: PREDICTMED_ADMIN_PASSWORD
+        sync: false
+      - key: PREDICTMED_REVIEWER_USERNAME
+        value: demo-doctor
+      - key: PREDICTMED_REVIEWER_PASSWORD
+        sync: false
+      - key: PREDICTMED_SEED_DEMO
+        value: "1"
+databases:
+  - name: predictmed-research-db
+    plan: free
+    databaseName: predictmed
+    user: predictmed
+    ipAllowList: []

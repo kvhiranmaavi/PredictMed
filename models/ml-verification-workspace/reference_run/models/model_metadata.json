@@ -1,0 +1,19 @@
+{
+  "manifest": "04b9e5db0e6c39d25f7d8a907c2f51e782707a0742aedacad3aea36deeafecb5",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "packages": {
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "scikit-survival": "0.27.0",
+    "statsmodels": "0.14.6",
+    "joblib": "1.5.3",
+    "pandera": "0.29.0"
+  },
+  "hashes": {
+    "lmm_model.joblib": "e73921bf00951cfa6e6540215b664cf076c5bfe3f9343ed4ee9ef2fdc7e19400",
+    "preprocessing.joblib": "865c970f7f3d1ab9f0010b1d9fae10ba1b663ed6851886b70fa801384d2eb3a5",
+    "rsf_model.joblib": "ca858dd140f47e81eab3af586bb6ed3e9ef33843f2b82e7051a1db61538b67c9"
+  }
+}

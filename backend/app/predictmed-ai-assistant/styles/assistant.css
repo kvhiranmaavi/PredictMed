@@ -1,0 +1,36 @@
+.pma{position:fixed;right:20px;bottom:20px;z-index:1000;font:14px/1.5 system-ui,sans-serif;color:#193c50;text-align:left}
+.pma *{box-sizing:border-box;margin:0;padding:0}
+.pma button,.pma input{font:inherit;color:inherit}
+.pma button{cursor:pointer;border:0;background:none}
+.pma button:disabled{opacity:.4;cursor:default}
+.pma :focus-visible{outline:2px solid #193c50;outline-offset:2px}
+.pma .pma-fab{display:grid;place-items:center;width:56px;height:56px;margin-left:auto;border-radius:50%;background:#1597a5;color:#fff;box-shadow:0 8px 24px #193c5040}
+.pma .pma-window{display:flex;flex-direction:column;width:min(370px,calc(100vw - 40px));height:min(560px,calc(100dvh - 110px));margin-bottom:12px;background:#fff;border:1px solid #dceff3;border-radius:18px;overflow:hidden;box-shadow:0 16px 48px #193c5026;animation:pma-in .18s ease-out}
+.pma .pma-window[hidden]{display:none}
+.pma .pma-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#eef8fa;color:#0d7480}
+.pma .pma-head div{flex:1;color:#193c50;line-height:1.3}
+.pma .pma-head small{display:block;color:#5d7381}
+.pma .pma-context{padding:6px 14px;font-size:12px;background:#f7fcfd;border-bottom:1px solid #dceff3}
+.pma .pma-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pma .pma-msg{align-self:flex-start;max-width:85%;padding:10px 12px;background:#eef8fa;border-radius:14px 14px 14px 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pma .pma-user{align-self:flex-end;background:#0d7480;color:#fff;border-radius:14px 14px 4px 14px}
+.pma .pma-tag{display:block;font-size:11px;font-weight:600;color:#0d7480}
+.pma .pma-patient{color:#8a5300}
+.pma .pma-run{color:#315b8a}
+.pma .pma-source,.pma .pma-limits{display:block;margin-top:7px;font-size:11px;opacity:.85}
+.pma .pma-limits ul{padding-left:18px}
+.pma .pma-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pma .pma-chips button{padding:6px 10px;border:1px solid #b9e0e6;border-radius:99px;color:#0d7480}
+.pma .pma-typing{display:flex;gap:4px}
+.pma .pma-typing i{width:7px;height:7px;border-radius:50%;background:#1597a5;animation:pma-dot 1s infinite}
+.pma .pma-typing i:nth-child(2){animation-delay:.15s}
+.pma .pma-typing i:nth-child(3){animation-delay:.3s}
+.pma .pma-error{color:#9b2c2c;background:#fdf1f1;padding:10px;border-radius:10px}
+.pma .pma-error button{text-decoration:underline}
+.pma .pma-form{display:flex;gap:8px;padding:10px 12px 4px}
+.pma .pma-form input{flex:1;min-width:0;padding:9px 12px;border:1px solid #c9e3e8;border-radius:12px;background:#fff}
+.pma .pma-form button{display:grid;place-items:center;width:40px;border-radius:12px;background:#1597a5;color:#fff}
+.pma .pma-note{padding:4px 14px 10px;font-size:11px;color:#5d7381;text-align:center}
+@keyframes pma-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes pma-dot{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pma *{animation:none!important}}

@@ -1,0 +1,17 @@
+{
+  "profile": "nested",
+  "n": 747,
+  "events": 78,
+  "early_censored": 61,
+  "outer": 5,
+  "inner": 3,
+  "seed": 42,
+  "selected_mode": "core37",
+  "selected_features": 36,
+  "winner": 6,
+  "trees": 200,
+  "reload_error": 2.220446049250313e-16,
+  "selection": "minimum mean inner IPCW Brier at 12 months",
+  "final_fit": "all eligible real records after cross-fitting",
+  "synthetic_rows": 0
+}

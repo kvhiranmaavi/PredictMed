@@ -1,0 +1,11 @@
+# Combined isolated runtime for the synthetic research endpoint and backend tests.
+# Do not install this into backend/.venv.
+-r ../models/ml-verification-workspace/backend_check/requirements.txt
+
+alembic==1.20.1
+fastapi==0.168.4
+httpx==0.29.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
+pytest==9.2.0
+SQLAlchemy==2.1.10

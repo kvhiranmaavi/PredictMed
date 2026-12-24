@@ -1,0 +1,13 @@
+member_key,eligibility,event_flags,flags,n_egfr,visible_raw_egfr,n_uacr,egfr_chronicity,uacr_chronicity,sudden_drop_review,as_of,risk_12m,synthetic_only
+B000,research_scored,,,3,3,3,persistence_supported,not_demonstrated,False,2026-01-01,0.006922820463693302,True
+B001,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.001905700629092788,True
+B002,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.006755948542511159,True
+B003,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.0018164149148069964,True
+B004,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.009262106177979179,True
+B005,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.0018164149148069964,True
+B006,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.00207576931470399,True
+B007,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.0014757992246383633,True
+B008,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.0020053467794926005,True
+B009,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.0014757992246383633,True
+B010,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.0017719284121455736,True
+B011,research_scored,,,3,3,3,persistence_supported,persistence_supported,False,2026-01-01,0.0014757992246383633,True
