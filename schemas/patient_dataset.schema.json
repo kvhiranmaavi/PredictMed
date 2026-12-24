@@ -1,0 +1,1733 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PredictMed synthetic relational input contract",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-draft"
+    },
+    "data_origin": {
+      "const": "synthetic"
+    },
+    "contract_status": {
+      "const": "provisional"
+    },
+    "tables": {
+      "type": "object",
+      "properties": {
+        "patients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/patient"
+          }
+        },
+        "enrollments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/enrollment"
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "risk_facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/risk_fact"
+          }
+        },
+        "assessment_markers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assessment_marker"
+          }
+        },
+        "clinical_contexts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clinical_context"
+          }
+        },
+        "lab_observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lab"
+          }
+        },
+        "medications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/medication"
+          }
+        },
+        "test_orders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/order"
+          }
+        },
+        "care_plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/care_plan"
+          }
+        },
+        "access_factors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/access"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "clinical_observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clinical_observation"
+          }
+        },
+        "ml_contexts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ml_context"
+          }
+        }
+      },
+      "required": [
+        "patients",
+        "enrollments",
+        "coverage",
+        "claims",
+        "conditions",
+        "risk_facts",
+        "assessment_markers",
+        "clinical_contexts",
+        "lab_observations",
+        "medications",
+        "test_orders",
+        "care_plans",
+        "access_factors",
+        "events",
+        "clinical_observations",
+        "ml_contexts"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_origin",
+    "contract_status",
+    "tables"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "patient": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "birth_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Birth date, not stored age alone | Allowed: ISO date or null + precision | Unit: — | D-M, ML-C"
+        },
+        "birth_date_precision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Known granularity | Allowed: day/month/year/unknown | Unit: — | D-C"
+        },
+        "sex_for_equation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Authorized equation-specific input, not guessed identity | Allowed: Approved equation values, unknown, not-applicable | Unit: — | D-C"
+        },
+        "deceased_status": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Verified death status | Allowed: true/false/unknown | Unit: — | D-M"
+        },
+        "deceased_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verified date/time of death | Allowed: ISO or null + precision | Unit: — | D-C"
+        },
+        "care_timezone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Care organization local timezone | Allowed: IANA timezone | Unit: — | D-M"
+        },
+        "language_preference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Care communication language | Allowed: string/BCP 47/unknown | Unit: — | D-O"
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "birth_date",
+        "care_timezone",
+        "deceased_status",
+        "missing_reasons",
+        "patient_id"
+      ],
+      "additionalProperties": false
+    },
+    "enrollment": {
+      "type": "object",
+      "properties": {
+        "enrollment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Current care relationship | Allowed: active/inactive/disenrolled/unknown | Unit: — | D-M"
+        },
+        "start_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Enrollment begins | Allowed: ISO or null (flag) | Unit: — | D-M"
+        },
+        "end_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Enrollment ends | Allowed: ISO, nullable | Unit: — | D-C"
+        },
+        "care_team_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Responsible organization/clinician | Allowed: Verified reference or unknown | Unit: — | D-C"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "enrollment_id",
+        "event_id",
+        "missing_reasons",
+        "patient_id",
+        "start_at",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "coverage_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "EHR, lab, claims, pharmacy, orders etc. | Allowed: Registered source ID | Unit: — | D-M"
+        },
+        "domain": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Covered fact class | Allowed: labs/diagnoses/claims/orders/medications/encounters/other | Unit: — | D-M"
+        },
+        "start_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Coverage interval start | Allowed: ISO or unknown | Unit: — | D-C"
+        },
+        "end_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Coverage end/watermark | Allowed: ISO or unknown | Unit: — | D-C"
+        },
+        "completeness": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Record availability | Allowed: verified_complete_for_source/partial/unknown | Unit: — | D-M"
+        },
+        "external_records_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "External care data availability | Allowed: verified_result/claimed_only/requested/unavailable/unknown/not_applicable | Unit: — | D-C"
+        },
+        "attestation_test_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What patient/clinician confirms tested or not | Allowed: GFR/UACR/other/unknown | Unit: — | D-C"
+        },
+        "attestation_window_start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start of explicitly reviewed period | Allowed: ISO/unknown | Unit: — | D-C"
+        },
+        "attestation_window_end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End of explicitly reviewed period | Allowed: ISO/unknown | Unit: — | D-C"
+        },
+        "attestation_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Explicit testimony | Allowed: tested/not_tested/unknown | Unit: — | D-C"
+        },
+        "attestation_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Who and when stated | Allowed: Clinical note/patient statement/date | Unit: — | D-C"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "completeness",
+        "coverage_id",
+        "domain",
+        "event_id",
+        "missing_reasons",
+        "patient_id",
+        "source_id"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Billed service identity | Allowed: Mapped procedure code; otherwise unknown | Unit: — | D-C"
+        },
+        "service_at": {
+          "type": [
+            "string",
+            "object",
+            "null"
+          ],
+          "description": "Reported date of service | Allowed: ISO or unknown | Unit: — | D-C"
+        },
+        "adjudication_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Claim lifecycle | Allowed: submitted/accepted/denied/reversed/unknown (local map) | Unit: — | D-C"
+        },
+        "order_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Linked authorized request if documented | Allowed: Order ID or unknown | Unit: — | D-O"
+        },
+        "result_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Link to a separately verified observation if available | Allowed: Observation version ID or null | Unit: — | D-C"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "claim_id",
+        "event_id",
+        "missing_reasons",
+        "patient_id"
+      ],
+      "additionalProperties": false
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "condition_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Standardized diagnosis code + original local code | Allowed: SNOMED CT/ICD or governed map | Unit: — | D-M"
+        },
+        "verification_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Diagnostic certainty | Allowed: confirmed/unconfirmed/provisional/differential/refuted/entered_in_error/unknown | Unit: — | D-M"
+        },
+        "clinical_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Time-dependent disease state | Allowed: active/inactive/resolved/remission/relapse/recurrence/unknown | Unit: — | D-M"
+        },
+        "onset_at": {
+          "type": [
+            "string",
+            "object",
+            "null"
+          ],
+          "description": "Clinical onset, not entry date | Allowed: ISO/precision/unknown | Unit: — | D-C"
+        },
+        "abatement_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Resolution/offset where applicable | Allowed: ISO/null | Unit: — | D-C"
+        },
+        "recorded_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When documented | Allowed: ISO | Unit: — | D-M"
+        },
+        "asserted_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verified source/clinician or claims | Allowed: Practitioner/organization/claim/patient source | Unit: — | D-M"
+        },
+        "diabetes_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Specific type when diabetes condition exists | Allowed: T1/T2/other/unknown | Unit: — | D-C"
+        },
+        "ckd_cause": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Clinician-reviewed etiology | Allowed: diabetic/vascular/glomerular/hereditary/structural/other/uncertain/unknown, mapped terminology | Unit: — | D-C"
+        },
+        "ckd_documented_stage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Historical verified staging, not derived current | Allowed: G1/G2/G3a/G3b/G4/G5/unknown, date | Unit: — | D-O"
+        },
+        "risk_detail": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Condition code subtype/severity/details | Allowed: HTN/CVD/HF/AKI/stone/outlet disease/gout/SLE/vasculitis/HIV/metabolic syndrome etc., governed map | Unit: — | D-C"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "asserted_by",
+        "clinical_status",
+        "code",
+        "condition_id",
+        "event_id",
+        "missing_reasons",
+        "patient_id",
+        "recorded_at",
+        "verification_status"
+      ],
+      "additionalProperties": false
+    },
+    "risk_fact": {
+      "type": "object",
+      "properties": {
+        "risk_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Risk/history evidence type | Allowed: family_history/genetic/structural/environmental/occupational/birth/obstetric/smoking/nephrotoxicity/other | Unit: — | D-C"
+        },
+        "status": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Risk presence attested | Allowed: true/false/unknown | Unit: — | D-M"
+        },
+        "details_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Specific exposure/verified marker | Allowed: Governed terminology | Unit: — | D-C"
+        },
+        "relationship": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Family relationship and history | Allowed: relative and renal phenotype/unknown | Unit: — | D-C"
+        },
+        "start_at": {
+          "type": [
+            "string",
+            "object",
+            "null"
+          ],
+          "description": "When exposure/history began | Allowed: ISO/partial/unknown | Unit: — | D-C"
+        },
+        "end_at": {
+          "type": [
+            "string",
+            "object",
+            "null"
+          ],
+          "description": "When resolved/exposure ceased | Allowed: ISO/unknown/not_applicable | Unit: — | D-C"
+        },
+        "verified_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Clinician/patient/documentary provenance | Allowed: Source + verification state | Unit: — | D-C"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "event_id",
+        "missing_reasons",
+        "patient_id",
+        "risk_id",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "assessment_marker": {
+      "type": "object",
+      "properties": {
+        "marker_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "marker_kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Structural/pathologic/tubular or sediment marker | Allowed: imaging/histology/tubular/urine_sediment/hematuria/transplant/other | Unit: — | D-C"
+        },
+        "finding": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Reviewed clinical finding | Allowed: Clinician-verified relevant result or unknown | Unit: — | D-C"
+        },
+        "chronicity_supported": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Clinician explicitly verified chronic duration | Allowed: true/false/unknown | Unit: — | D-C"
+        },
+        "effective_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Date of marker evidence | Allowed: ISO or unknown | Unit: — | D-C"
+        },
+        "report_reference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Link to reviewed report | Allowed: Report version ID | Unit: — | D-C"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "event_id",
+        "marker_id",
+        "missing_reasons",
+        "patient_id"
+      ],
+      "additionalProperties": false
+    },
+    "clinical_context": {
+      "type": "object",
+      "properties": {
+        "context_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "akd_aki_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Current acute kidney concern | Allowed: active_suspected/documented/recovered/not_known/unknown | Unit: — | D-C"
+        },
+        "aki_episode_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Episode key | Allowed: Unique ID or null | Unit: — | D-C"
+        },
+        "aki_onset_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Episode onset/recognized date | Allowed: ISO/unknown | Unit: — | D-C"
+        },
+        "aki_recovery_discharge_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Documented recovery or discharge date | Allowed: ISO/unknown | Unit: — | D-C"
+        },
+        "aki_stage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Clinician-assessed severity | Allowed: 1/2/3/unknown/not_applicable | Unit: — | D-C"
+        },
+        "gfr_stability": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Steady-state assessment | Allowed: stable/unstable/uncertain | Unit: — | D-C"
+        },
+        "pregnancy_status": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Current pregnancy/confirmed nonpregnant/unknown | Allowed: true/false/unknown/not_applicable with source | Unit: — | D-M"
+        },
+        "gestational_age": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Pregnancy context if known | Allowed: nonnegative or unknown | Unit: weeks | D-O"
+        },
+        "dialysis_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Current KRT dialysis state | Allowed: receiving/not_receiving/unknown | Unit: — | D-M"
+        },
+        "dialysis_modality": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Current modality | Allowed: HD/PD/acute_KRT/other/unknown/not_applicable | Unit: — | D-C"
+        },
+        "dialysis_start_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verified treatment initiation | Allowed: ISO/unknown | Unit: — | D-C"
+        },
+        "transplant_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Kidney transplant history and graft status | Allowed: recipient/not_recipient/unknown | Unit: — | D-M"
+        },
+        "transplant_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Transplant date | Allowed: ISO/unknown | Unit: — | D-C"
+        },
+        "conservative_care": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Documented conservative kidney plan | Allowed: true/false/unknown | Unit: — | D-C"
+        },
+        "transient_factor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Specific confounder temporally linked to specimen | Allowed: exercise/infection/fever/menstruation/HF/hyperglycemia/HTN/other/unknown | Unit: — | D-C"
+        },
+        "factor_status": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Presence of contextual finding | Allowed: true/false/unknown | Unit: — | D-C"
+        },
+        "symptom_or_sign": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verified clinical concern | Allowed: volume_overload/pulmonary_edema/uremic_signs/oliguria/acute_illness/other | Unit: — | D-C"
+        },
+        "complication_response": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Clinician-described response to medical management | Allowed: refractory/responding/unknown/not_applicable | Unit: — | D-C"
+        },
+        "urgent_flag": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Authorized clinician emergency/critical concern | Allowed: true/false/unknown | Unit: — | D-C"
+        },
+        "bp_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Clinical BP measurement and individualized target status | Allowed: Measured values via Observation, clinician refractory/controlled/unknown | Unit: mmHg | D-C"
+        },
+        "refractory_hypertension": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Clinician verified despite ≥4 agents | Allowed: true/false/unknown | Unit: — | D-C"
+        },
+        "weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Measured weight at urine output assessment | Allowed: positive or unknown | Unit: kg | D-C"
+        },
+        "height_cm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Height if needed for approved BSA or pediatric pathway | Allowed: positive or unknown | Unit: cm | D-C"
+        },
+        "bmi": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Measured/derived BMI with date | Allowed: positive or unknown | Unit: kg/m² | D-O"
+        },
+        "clinician_assessment_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Clinical context effective date | Allowed: ISO | Unit: — | D-M"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "clinician_assessment_at",
+        "context_id",
+        "dialysis_status",
+        "event_id",
+        "missing_reasons",
+        "patient_id",
+        "pregnancy_status",
+        "transplant_status"
+      ],
+      "additionalProperties": false
+    },
+    "lab": {
+      "type": "object",
+      "properties": {
+        "observation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Lab analyte and code system/map | Allowed: LOINC/local mapped code, separate eGFR/SCr/UACR/UPCR/components/etc. | Unit: — | D-M"
+        },
+        "result_value": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ],
+          "description": "Numeric or coded result | Allowed: Finite exact number, coded result or null + reason | Unit: analyte-specific | D-M, ML-C for eGFR"
+        },
+        "comparator": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Bound/censor semantics | Allowed: eq/lt/le/gt/ge/interval/unknown | Unit: — | D-M"
+        },
+        "bound_low": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Lower bound when interval | Allowed: finite or null | Unit: original unit | D-C"
+        },
+        "bound_high": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Upper bound when interval | Allowed: finite or null | Unit: original unit | D-C"
+        },
+        "raw_unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Original unit+coding | Allowed: string/UCUM or unknown | Unit: analyte-specific | D-M"
+        },
+        "normalized_value": {
+          "type": [
+            "number",
+            "object",
+            "null"
+          ],
+          "description": "Derived harmonized value or interval | Allowed: finite, null if unsupported | Unit: canonical unit | D-C, ML-C"
+        },
+        "normalized_unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Canonical unit | Allowed: mL/min/1.73m2, mg/g, mg/mmol, mg/dL, µmol/L etc. | Unit: canonical unit | D-C"
+        },
+        "precision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Reported quantitative precision | Allowed: decimal places or instrument-derived precision | Unit: — | D-C"
+        },
+        "absent_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why value absent | Allowed: unknown/not_done/pending/unavailable/invalid/not_applicable/masked/other | Unit: — | D-C"
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Result lifecycle | Allowed: registered/preliminary/final/amended/corrected/cancelled/entered_in_error/unknown/rejected (local mapping) | Unit: — | D-M"
+        },
+        "specimen_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Unique sample identifier | Allowed: Verified ID or unknown | Unit: — | D-C"
+        },
+        "specimen_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sample matrix | Allowed: serum/plasma/urine/other/unknown | Unit: — | D-M"
+        },
+        "collection_kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Urine collection type | Allowed: first_morning/random/timed/24h/unknown/not_applicable | Unit: — | D-C"
+        },
+        "effective_at": {
+          "type": [
+            "string",
+            "object",
+            "null"
+          ],
+          "description": "Specimen collection time or clinical measurement time | Allowed: ISO & precision | Unit: — | D-M, ML-C"
+        },
+        "effective_end_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End time for timed collections/UO | Allowed: ISO or null | Unit: — | D-C"
+        },
+        "time_precision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Time precision | Allowed: instant/date/month/year/unknown | Unit: — | D-M"
+        },
+        "issued_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verified lab result release time | Allowed: ISO/unknown | Unit: — | D-C"
+        },
+        "received_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When system received evidence | Allowed: ISO | Unit: — | D-M"
+        },
+        "available_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "First time version usable by agent | Allowed: ISO, ≥ actual observed availability | Unit: — | D-M, ML-C"
+        },
+        "performing_lab": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Lab provenance | Allowed: Registered laboratory or unknown | Unit: — | D-C"
+        },
+        "assay_method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Filtration/albumin assay, calibration metadata | Allowed: Method or unknown | Unit: — | D-C"
+        },
+        "egfr_equation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Equation/method identity including version | Allowed: CKD_EPI_2021_cr/cr_cys, other locally validated, older equation, unknown | Unit: — | D-C, ML-C per contract"
+        },
+        "gfr_indexing": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Reported indexed or absolute GFR | Allowed: indexed_1.73m2/absolute/unknown | Unit: — | D-C"
+        },
+        "derived_from": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Source IDs and algorithm version | Allowed: List of matching source observation IDs | Unit: — | D-C",
+          "items": {}
+        },
+        "reported_or_derived": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Result provenance kind | Allowed: reported/calculated/imported/unknown | Unit: — | D-M"
+        },
+        "reference_range": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Lab range matched to population and assay | Allowed: Source range, unknown | Unit: source unit | D-O"
+        },
+        "critical_flag": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Verified source critical result flag | Allowed: true/false/unknown | Unit: — | D-C"
+        },
+        "order_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Order fulfilled (if known) | Allowed: Order ID or null | Unit: — | D-C"
+        },
+        "quality_flags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Derived use-specific validity | Allowed: accepted_screen/category/trend; confounded/censored/invalid/provisional/method_unknown | Unit: — | D-M",
+          "items": {}
+        },
+        "rejection_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Specimen/result invalidity explanation | Allowed: Source reason, unknown, not applicable | Unit: — | D-C"
+        },
+        "context_refs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Specific linked clinical context(s) for specimen | Allowed: Context record versions | Unit: — | D-C",
+          "items": {}
+        },
+        "urine_output_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Measured urine output or derive volume/time/weight only | Allowed: nonnegative, verified measurement | Unit: mL/kg/h | D-C"
+        },
+        "urine_output_volume": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Observed urine amount | Allowed: nonnegative | Unit: mL | D-C"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "available_at",
+        "code",
+        "comparator",
+        "effective_at",
+        "event_id",
+        "missing_reasons",
+        "observation_id",
+        "patient_id",
+        "quality_flags",
+        "raw_unit",
+        "received_at",
+        "reported_or_derived",
+        "result_value",
+        "specimen_type",
+        "status",
+        "time_precision"
+      ],
+      "additionalProperties": false
+    },
+    "medication": {
+      "type": "object",
+      "properties": {
+        "medication_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drug_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Drug ingredient/class or mapped source | Allowed: Governed RxNorm/ATC/local code | Unit: — | D-C"
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Medication evidence | Allowed: prescribed/dispensed/reported_taking/stopped/unknown | Unit: — | D-C"
+        },
+        "start_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verified start/administration date | Allowed: ISO/unknown | Unit: — | D-C; not ML-mandatory"
+        },
+        "end_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Known cessation date | Allowed: ISO/unknown | Unit: — | D-C"
+        },
+        "chronic_use": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Clinician verified long-term use | Allowed: true/false/unknown | Unit: — | D-C"
+        },
+        "dose_change_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verified dose change | Allowed: ISO/unknown | Unit: — | D-O"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "event_id",
+        "medication_id",
+        "missing_reasons",
+        "patient_id"
+      ],
+      "additionalProperties": false
+    },
+    "order": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Requested analyte/test panel code | Allowed: Mapped exact test(s) | Unit: — | D-M"
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Request status | Allowed: draft/active/on_hold/revoked/completed/entered_in_error/unknown | Unit: — | D-M"
+        },
+        "intent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Request intent | Allowed: proposal/plan/order/other/unknown | Unit: — | D-M"
+        },
+        "authored_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Order date / availability | Allowed: ISO | Unit: — | D-M"
+        },
+        "scheduled_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Known appointment or planned date | Allowed: ISO/null/unknown | Unit: — | D-C"
+        },
+        "appointment_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Distinct booking/execution record identifier | Allowed: Appointment or task ID or null | Unit: — | D-C"
+        },
+        "appointment_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Current state of booking | Allowed: proposed/booked/arrived/fulfilled/cancelled/noshow/unknown or governed map | Unit: — | D-C"
+        },
+        "appointment_effective_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Date/time booking state becomes effective | Allowed: ISO or unknown | Unit: — | D-C"
+        },
+        "collected_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Specimen collected date | Allowed: ISO/null/unknown | Unit: — | D-C"
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Task/service performed date | Allowed: ISO/null/unknown | Unit: — | D-C"
+        },
+        "cancelled_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verified cancel/revoke date | Allowed: ISO/null | Unit: — | D-C"
+        },
+        "cancel_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Cancellation/rejection explanation | Allowed: Known reason/unknown | Unit: — | D-C"
+        },
+        "replacement_order_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Authorized replacement | Allowed: Order ID or null | Unit: — | D-C"
+        },
+        "requester_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Who authorized test | Allowed: Authorized clinician/org or unknown | Unit: — | D-C"
+        },
+        "claim_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Related billing record if available | Allowed: Claim ID or null | Unit: — | D-O"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "authored_at",
+        "event_id",
+        "intent",
+        "missing_reasons",
+        "order_id",
+        "patient_id",
+        "status",
+        "test_code"
+      ],
+      "additionalProperties": false
+    },
+    "care_plan": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Component being monitored | Allowed: GFR/UACR/confirmatory_GFR/confirmatory_ACR/AKI_followup/other | Unit: — | D-M"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Clinical requirement/reason | Allowed: initial/routine/confirmation/post_AKI/med_monitoring/clinician_defined | Unit: — | D-M"
+        },
+        "anchor_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Approved date anchor for recurrence or follow-up | Allowed: ISO or unknown | Unit: — | D-C"
+        },
+        "frequency": {
+          "type": [
+            "integer",
+            "object",
+            "null"
+          ],
+          "description": "Approved cadence | Allowed: tests/year or interval calendar months/days + unit; unknown | Unit: mixed | D-C"
+        },
+        "due_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Clinician-set due date, not autogenerated clinical deadline | Allowed: ISO/null | Unit: — | D-C"
+        },
+        "valid_period": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Plan effective start/end | Allowed: ISO dates | Unit: — | D-M"
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Review and authorization | Allowed: Verified clinician ID | Unit: — | D-C"
+        },
+        "override_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Signed reason for different cadence, deferred testing/goals | Allowed: Clinical justification, unknown | Unit: — | D-C"
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Plan/task state | Allowed: active/completed/cancelled/deferred/unknown | Unit: — | D-M"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "event_id",
+        "missing_reasons",
+        "patient_id",
+        "plan_id",
+        "reason",
+        "status",
+        "test_type",
+        "valid_period"
+      ],
+      "additionalProperties": false
+    },
+    "access": {
+      "type": "object",
+      "properties": {
+        "access_barrier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Documented scheduling/transport/cost/availability/communication barrier | Allowed: Known barrier, unknown, prefer not to say | Unit: — | D-O"
+        },
+        "patient_preference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Consent/preferences for contacting and follow-up | Allowed: Documented preference/refusal/unknown | Unit: — | D-C"
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "access_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "access_id",
+        "event_id",
+        "missing_reasons",
+        "patient_id"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supersedes_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Earlier version link | Allowed: Prior source version or null | Unit: — | D-C"
+        },
+        "effective_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "received_at": {
+          "type": "string",
+          "minLength": 1,
+          "format": "date-time"
+        },
+        "available_at": {
+          "type": "string",
+          "minLength": 1,
+          "format": "date-time"
+        },
+        "content_hash": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "validation_state": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "available_at",
+        "content_hash",
+        "effective_at",
+        "event_id",
+        "event_type",
+        "patient_id",
+        "received_at",
+        "resource_id",
+        "source_id",
+        "validation_state",
+        "version_id"
+      ],
+      "additionalProperties": false
+    },
+    "clinical_observation": {
+      "type": "object",
+      "required": [
+        "observation_id",
+        "patient_id",
+        "event_id",
+        "code",
+        "value",
+        "unit",
+        "status",
+        "missing_reason"
+      ],
+      "properties": {
+        "observation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "final",
+            "preliminary",
+            "corrected",
+            "invalid",
+            "unknown"
+          ]
+        },
+        "missing_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ml_context": {
+      "type": "object",
+      "required": [
+        "patient_id",
+        "event_id",
+        "prior_target_event",
+        "target_definition_version",
+        "prior_target_event_at"
+      ],
+      "properties": {
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prior_target_event": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "prior_target_event_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_definition_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

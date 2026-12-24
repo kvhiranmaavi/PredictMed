@@ -1,0 +1,250 @@
+entity,field,description,source_type,allowed_values,unit,source_requirement,implementation_class,placement,rule_ids,evidence
+patient,patient_id,Stable pseudonymous patient key,string,Nonempty unique ID,—,D-M,required_key,patient_input,"DET-CTX-001, DET-DQ-001, DET-EVT-001",F3; C
+patient,birth_date,"Birth date, not stored age alone",date partial allowed,ISO date or null + precision,—,"D-M, ML-C",required_key,patient_input,"DET-CTX-002, DET-ML-001, DET-DQ-004","P1,K1"
+patient,birth_date_precision,Known granularity,enum,day/month/year/unknown,—,D-C,conditional,patient_input,"DET-CTX-002, DET-ML-001",C
+patient,age_at_assessment,Derived age or interval,integer or range,"Nonnegative, derived only",years,"D-C, ML-C",derived,derived_not_input,"DET-CTX-002, DET-ML-001","P1,U1 1.1.24"
+patient,sex_for_equation,"Authorized equation-specific input, not guessed identity",code,"Approved equation values, unknown, not-applicable",—,D-C,conditional,patient_input,DET-DQ-004,"N2,R1"
+patient,gender_identity,"Self-identified, optional for care communication",coded text,Self-described/unknown/prefer not to say,—,X,excluded,excluded,DET-DQ-004,C
+patient,deceased_status,Verified death status,tri-state,true/false/unknown,—,D-M,required_key,patient_input,DET-CTX-001,"C,F3"
+patient,deceased_at,Verified date/time of death,instant/date,ISO or null + precision,—,D-C,conditional,patient_input,"DET-CTX-001, DET-DQ-002",C
+patient,care_timezone,Care organization local timezone,string,IANA timezone,—,D-M,required_key,patient_input,"DET-MON-004, DET-MON-005",C
+patient,language_preference,Care communication language,code,string/BCP 47/unknown,—,D-O,optional,patient_input,DET-RT-001,C
+enrollment,enrollment_id,Coverage episode key,string,Unique ID,—,D-M,required_key,patient_input,DET-CTX-001,"F3,C"
+enrollment,status,Current care relationship,enum,active/inactive/disenrolled/unknown,—,D-M,required_key,patient_input,DET-CTX-001,C
+enrollment,start_at,Enrollment begins,instant/date,ISO or null (flag),—,D-M,required_key,patient_input,"DET-GAP-003, DET-CTX-001",C
+enrollment,end_at,Enrollment ends,instant/date,"ISO, nullable",—,D-C,conditional,patient_input,DET-CTX-001,C
+enrollment,care_team_id,Responsible organization/clinician,string,Verified reference or unknown,—,D-C,conditional,patient_input,"DET-RT-001, DET-REV-005","F3,C"
+enrollment,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+enrollment,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+enrollment,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+coverage,coverage_id,Unique source-domain coverage record,string,Unique ID,—,D-M,required_key,patient_input,DET-GAP-003,C
+coverage,source_id,"EHR, lab, claims, pharmacy, orders etc.",reference,Registered source ID,—,D-M,required_key,patient_input,"DET-GAP-003, DET-DQ-001",C
+coverage,domain,Covered fact class,enum,labs/diagnoses/claims/orders/medications/encounters/other,—,D-M,required_key,patient_input,DET-GAP-003,C
+coverage,start_at,Coverage interval start,instant/date,ISO or unknown,—,D-C,conditional,patient_input,"DET-GAP-003, DET-DQ-002",C
+coverage,end_at,Coverage end/watermark,instant/date,ISO or unknown,—,D-C,conditional,patient_input,DET-GAP-003,C
+coverage,completeness,Record availability,enum,verified_complete_for_source/partial/unknown,—,D-M,required_key,patient_input,"DET-GAP-003, DET-CKD-006",C
+coverage,external_records_status,External care data availability,enum,verified_result/claimed_only/requested/unavailable/unknown/not_applicable,—,D-C,conditional,patient_input,DET-GAP-003,C
+coverage,attestation_test_type,What patient/clinician confirms tested or not,code,GFR/UACR/other/unknown,—,D-C,conditional,patient_input,DET-GAP-003,C
+coverage,attestation_window_start,Start of explicitly reviewed period,date,ISO/unknown,—,D-C,conditional,patient_input,DET-GAP-003,C
+coverage,attestation_window_end,End of explicitly reviewed period,date,ISO/unknown,—,D-C,conditional,patient_input,DET-GAP-003,C
+coverage,attestation_status,Explicit testimony,enum,tested/not_tested/unknown,—,D-C,conditional,patient_input,DET-GAP-003,C
+coverage,attestation_source,Who and when stated,string/ref,Clinical note/patient statement/date,—,D-C,conditional,patient_input,DET-GAP-003,C
+coverage,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+coverage,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+coverage,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+claim,claim_id,Canonical billed service record,string,Unique source-linked ID,—,D-C,conditional,patient_input,"DET-GAP-003, DET-ORD-002",C; F3
+claim,service_code,Billed service identity,coded concept,Mapped procedure code; otherwise unknown,—,D-C,conditional,patient_input,"DET-GAP-003, DET-ORD-002",Q1; C
+claim,service_at,Reported date of service,date/period,ISO or unknown,—,D-C,conditional,patient_input,"DET-GAP-003, DET-DQ-002",C
+claim,adjudication_status,Claim lifecycle,enum,submitted/accepted/denied/reversed/unknown (local map),—,D-C,conditional,patient_input,"DET-GAP-003, DET-ORD-002",C
+claim,order_ref,Linked authorized request if documented,reference,Order ID or unknown,—,D-O,optional,patient_input,"DET-ORD-001, DET-ORD-002",C
+claim,result_ref,Link to a separately verified observation if available,reference,Observation version ID or null,—,D-C,conditional,patient_input,"DET-GAP-003, DET-DQ-001",C
+claim,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+claim,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+claim,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+condition,condition_id,Diagnosis/history fact key,string,Unique ID,—,D-M,required_key,patient_input,"DET-CKD-005, DET-SCR-001",F3
+condition,code,Standardized diagnosis code + original local code,coded concept,SNOMED CT/ICD or governed map,—,D-M,required_key,patient_input,"DET-SCR-001, DET-CKD-005","K1 Table5,F3"
+condition,verification_status,Diagnostic certainty,enum,confirmed/unconfirmed/provisional/differential/refuted/entered_in_error/unknown,—,D-M,required_key,patient_input,"DET-CKD-005, DET-ML-001",F3
+condition,clinical_status,Time-dependent disease state,enum,active/inactive/resolved/remission/relapse/recurrence/unknown,—,D-M,required_key,patient_input,"DET-CKD-005, DET-CTX-002",F3
+condition,onset_at,"Clinical onset, not entry date",date/period,ISO/precision/unknown,—,D-C,conditional,patient_input,"DET-SCR-003, DET-CKD-004","A1,K1"
+condition,abatement_at,Resolution/offset where applicable,date,ISO/null,—,D-C,conditional,patient_input,"DET-CKD-004, DET-REV-004","K1,F3"
+condition,recorded_at,When documented,instant,ISO,—,D-M,required_key,patient_input,"DET-DQ-002, DET-CKD-005",F3
+condition,asserted_by,Verified source/clinician or claims,reference,Practitioner/organization/claim/patient source,—,D-M,required_key,patient_input,DET-CKD-005,"F3,C"
+condition,diabetes_type,Specific type when diabetes condition exists,enum,T1/T2/other/unknown,—,D-C,conditional,patient_input,"DET-SCR-002, DET-SCR-003",A1
+condition,ckd_cause,Clinician-reviewed etiology,coded concept,"diabetic/vascular/glomerular/hereditary/structural/other/uncertain/unknown, mapped terminology",—,D-C,conditional,patient_input,"DET-CKD-005, DET-REV-006","K1 Table1,Fig48"
+condition,ckd_documented_stage,"Historical verified staging, not derived current",enum,"G1/G2/G3a/G3b/G4/G5/unknown, date",—,D-O,optional,patient_input,"DET-CKD-001, DET-CKD-005",K1
+condition,risk_detail,Condition code subtype/severity/details,coded text,"HTN/CVD/HF/AKI/stone/outlet disease/gout/SLE/vasculitis/HIV/metabolic syndrome etc., governed map",—,D-C,conditional,patient_input,DET-SCR-001,"K1 Table5,U1"
+condition,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+condition,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+condition,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+risk_fact,risk_id,History/exposure/marker ID,string,Unique ID,—,D-M,required_key,patient_input,DET-SCR-001,C
+risk_fact,kind,Risk/history evidence type,enum/code,family_history/genetic/structural/environmental/occupational/birth/obstetric/smoking/nephrotoxicity/other,—,D-C,conditional,patient_input,DET-SCR-001,K1 Table5
+risk_fact,status,Risk presence attested,tri-state,true/false/unknown,—,D-M,required_key,patient_input,"DET-SCR-001, DET-CKD-006",C
+risk_fact,details_code,Specific exposure/verified marker,coded concept,Governed terminology,—,D-C,conditional,patient_input,"DET-SCR-001, DET-CKD-004",K1 Table5
+risk_fact,relationship,Family relationship and history,code,relative and renal phenotype/unknown,—,D-C,conditional,patient_input,DET-SCR-001,K1
+risk_fact,start_at,When exposure/history began,date/period,ISO/partial/unknown,—,D-C,conditional,patient_input,"DET-SCR-001, DET-CKD-004",K1
+risk_fact,end_at,When resolved/exposure ceased,date/period,ISO/unknown/not_applicable,—,D-C,conditional,patient_input,DET-SCR-001,C
+risk_fact,verified_by,Clinician/patient/documentary provenance,reference,Source + verification state,—,D-C,conditional,patient_input,"DET-SCR-001, DET-CKD-004",K1
+risk_fact,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+risk_fact,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+risk_fact,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+assessment_marker,marker_id,Reviewed kidney damage marker record,string,Unique ID,—,D-M,required_key,patient_input,"DET-CKD-003, DET-CKD-004",K1 Table1
+assessment_marker,marker_kind,Structural/pathologic/tubular or sediment marker,enum/code,imaging/histology/tubular/urine_sediment/hematuria/transplant/other,—,D-C,conditional,patient_input,"DET-CKD-003, DET-CKD-004",K1 Table1
+assessment_marker,finding,Reviewed clinical finding,coded text,Clinician-verified relevant result or unknown,—,D-C,conditional,patient_input,"DET-CKD-003, DET-CKD-004",K1
+assessment_marker,chronicity_supported,Clinician explicitly verified chronic duration,tri-state,true/false/unknown,—,D-C,conditional,patient_input,DET-CKD-004,K1 PP1.1.3.1
+assessment_marker,effective_at,Date of marker evidence,instant/date,ISO or unknown,—,D-C,conditional,patient_input,"DET-CKD-004, DET-DQ-002",K1
+assessment_marker,report_reference,Link to reviewed report,string/ref,Report version ID,—,D-C,conditional,patient_input,"DET-CKD-004, DET-DQ-003","F3,C"
+assessment_marker,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+assessment_marker,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+assessment_marker,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+clinical_context,context_id,Time-stamped review context,string,Unique ID,—,D-M,required_key,patient_input,"DET-REV-004, DET-REV-005",C
+clinical_context,akd_aki_status,Current acute kidney concern,enum,active_suspected/documented/recovered/not_known/unknown,—,D-C,conditional,patient_input,"DET-REV-004, DET-CTX-002",K3
+clinical_context,aki_episode_id,Episode key,string,Unique ID or null,—,D-C,conditional,patient_input,DET-MON-006,K3
+clinical_context,aki_onset_at,Episode onset/recognized date,instant/date,ISO/unknown,—,D-C,conditional,patient_input,DET-MON-006,K3
+clinical_context,aki_recovery_discharge_at,Documented recovery or discharge date,instant/date,ISO/unknown,—,D-C,conditional,patient_input,DET-MON-006,K3
+clinical_context,aki_stage,Clinician-assessed severity,enum,1/2/3/unknown/not_applicable,—,D-C,conditional,patient_input,DET-MON-006,"U1 1.1.25,K3"
+clinical_context,gfr_stability,Steady-state assessment,enum,stable/unstable/uncertain,—,D-C,conditional,patient_input,"DET-CKD-001, DET-DQ-004","K1,N2"
+clinical_context,pregnancy_status,Current pregnancy/confirmed nonpregnant/unknown,tri-state,true/false/unknown/not_applicable with source,—,D-M,required_key,patient_input,"DET-CTX-002, DET-DQ-004",S1
+clinical_context,gestational_age,Pregnancy context if known,quantity,nonnegative or unknown,weeks,D-O,optional,patient_input,DET-CTX-002,S1
+clinical_context,dialysis_status,Current KRT dialysis state,enum,receiving/not_receiving/unknown,—,D-M,required_key,patient_input,"DET-CTX-002, DET-ML-001","K1 §5.4,P1"
+clinical_context,dialysis_modality,Current modality,enum,HD/PD/acute_KRT/other/unknown/not_applicable,—,D-C,conditional,patient_input,DET-CTX-002,K1
+clinical_context,dialysis_start_at,Verified treatment initiation,instant/date,ISO/unknown,—,D-C,conditional,patient_input,"DET-CTX-002, DET-ML-001","K1,P1"
+clinical_context,transplant_status,Kidney transplant history and graft status,enum,recipient/not_recipient/unknown,—,D-M,required_key,patient_input,"DET-CTX-002, DET-CKD-003",K1 Table1
+clinical_context,transplant_at,Transplant date,instant/date,ISO/unknown,—,D-C,conditional,patient_input,"DET-CTX-002, DET-CKD-004",K1
+clinical_context,conservative_care,Documented conservative kidney plan,tri-state,true/false/unknown,—,D-C,conditional,patient_input,DET-CTX-002,K1 §5.5
+clinical_context,transient_factor,Specific confounder temporally linked to specimen,coded concept,exercise/infection/fever/menstruation/HF/hyperglycemia/HTN/other/unknown,—,D-C,conditional,patient_input,"DET-CNF-002, DET-REV-008","K1 Table16,A1"
+clinical_context,factor_status,Presence of contextual finding,tri-state,true/false/unknown,—,D-C,conditional,patient_input,"DET-REV-005, DET-REV-008","A1,U2"
+clinical_context,symptom_or_sign,Verified clinical concern,coded concept,volume_overload/pulmonary_edema/uremic_signs/oliguria/acute_illness/other,—,D-C,conditional,patient_input,DET-REV-005,"U2,K1"
+clinical_context,complication_response,Clinician-described response to medical management,enum,refractory/responding/unknown/not_applicable,—,D-C,conditional,patient_input,DET-REV-005,U2 1.5.8
+clinical_context,urgent_flag,Authorized clinician emergency/critical concern,tri-state,true/false/unknown,—,D-C,conditional,patient_input,DET-REV-005,"U2,C"
+clinical_context,bp_status,Clinical BP measurement and individualized target status,coded concept/ref,"Measured values via Observation, clinician refractory/controlled/unknown",mmHg,D-C,conditional,patient_input,"DET-SCR-001, DET-REV-006","K1 Fig48,U1"
+clinical_context,refractory_hypertension,Clinician verified despite ≥4 agents,tri-state,true/false/unknown,—,D-C,conditional,patient_input,"DET-REV-006, DET-REV-007","K1 Fig48,U1"
+clinical_context,weight_kg,Measured weight at urine output assessment,decimal,positive or unknown,kg,D-C,conditional,patient_input,DET-REV-004,K3
+clinical_context,height_cm,Height if needed for approved BSA or pediatric pathway,decimal,positive or unknown,cm,D-C,conditional,patient_input,"DET-CTX-002, DET-DQ-004",K1
+clinical_context,bmi,Measured/derived BMI with date,decimal,positive or unknown,kg/m²,D-O,optional,patient_input,DET-SCR-001,U1 1.1.24
+clinical_context,clinician_assessment_at,Clinical context effective date,instant/date,ISO,—,D-M,required_key,patient_input,"DET-DQ-002, DET-REV-008",C
+clinical_context,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+clinical_context,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+clinical_context,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+lab,observation_id,Canonical observation ID,string,Unique business ID,—,D-M,required_key,patient_input,"DET-DQ-001, DET-DQ-003",F1
+lab,code,Lab analyte and code system/map,coded concept,"LOINC/local mapped code, separate eGFR/SCr/UACR/UPCR/components/etc.",—,D-M,required_key,patient_input,"DET-DQ-001, DET-GAP-001, DET-GAP-002","F1,K1"
+lab,result_value,Numeric or coded result,decimal/code/text,"Finite exact number, coded result or null + reason",analyte-specific,"D-M, ML-C for eGFR",required_key,patient_input,"DET-CKD-001, DET-CKD-002, DET-DQ-001, DET-ML-002","K1,P1"
+lab,comparator,Bound/censor semantics,enum,eq/lt/le/gt/ge/interval/unknown,—,D-M,required_key,patient_input,"DET-CKD-001, DET-CKD-002, DET-DQ-001","F1,C"
+lab,bound_low,Lower bound when interval,decimal,finite or null,original unit,D-C,conditional,patient_input,"DET-CKD-001, DET-CKD-002",C
+lab,bound_high,Upper bound when interval,decimal,finite or null,original unit,D-C,conditional,patient_input,"DET-CKD-001, DET-CKD-002",C
+lab,raw_unit,Original unit+coding,code,string/UCUM or unknown,analyte-specific,D-M,required_key,patient_input,"DET-DQ-001, DET-DQ-005","K1,F1"
+lab,normalized_value,Derived harmonized value or interval,decimal/range,"finite, null if unsupported",canonical unit,"D-C, ML-C",conditional,patient_input,"DET-REV-001, DET-REV-003, DET-DQ-005, DET-ML-002","K1,N1,C"
+lab,normalized_unit,Canonical unit,code,"mL/min/1.73m2, mg/g, mg/mmol, mg/dL, µmol/L etc.",canonical unit,D-C,conditional,patient_input,"DET-DQ-004, DET-DQ-005","K1,N1"
+lab,precision,Reported quantitative precision,integer/text,decimal places or instrument-derived precision,—,D-C,conditional,patient_input,"DET-CKD-002, DET-DQ-001",K1 Table11
+lab,absent_reason,Why value absent,enum,unknown/not_done/pending/unavailable/invalid/not_applicable/masked/other,—,D-C,conditional,patient_input,"DET-GAP-003, DET-DQ-001",F1
+lab,status,Result lifecycle,enum,registered/preliminary/final/amended/corrected/cancelled/entered_in_error/unknown/rejected (local mapping),—,D-M,required_key,patient_input,"DET-ORD-002, DET-ORD-003, DET-DQ-003",F1
+lab,specimen_id,Unique sample identifier,string/ref,Verified ID or unknown,—,D-C,conditional,patient_input,"DET-DQ-003, DET-DQ-005, DET-CNF-003","N1,F1"
+lab,specimen_type,Sample matrix,enum,serum/plasma/urine/other/unknown,—,D-M,required_key,patient_input,"DET-DQ-001, DET-DQ-005","K1,F1"
+lab,collection_kind,Urine collection type,enum,first_morning/random/timed/24h/unknown/not_applicable,—,D-C,conditional,patient_input,"DET-CNF-002, DET-CNF-003",K1 PP1.3.1.2
+lab,effective_at,Specimen collection time or clinical measurement time,instant/date/period,ISO & precision,—,"D-M, ML-C",required_key,patient_input,"DET-MON-004, DET-CKD-004, DET-REV-004, DET-ML-002","F1,K1,P1"
+lab,effective_end_at,End time for timed collections/UO,instant,ISO or null,—,D-C,conditional,patient_input,DET-REV-004,K3
+lab,time_precision,Time precision,enum,instant/date/month/year/unknown,—,D-M,required_key,patient_input,"DET-DQ-002, DET-REV-004",C
+lab,issued_at,Verified lab result release time,instant,ISO/unknown,—,D-C,conditional,patient_input,DET-DQ-002,F1
+lab,received_at,When system received evidence,instant,ISO,—,D-M,required_key,patient_input,"DET-DQ-002, DET-EVT-001",C
+lab,available_at,First time version usable by agent,instant,"ISO, ≥ actual observed availability",—,"D-M, ML-C",required_key,patient_input,"DET-DQ-002, DET-ML-002","C,F1"
+lab,performing_lab,Lab provenance,string/ref,Registered laboratory or unknown,—,D-C,conditional,patient_input,"DET-DQ-001, DET-DQ-004",F1
+lab,assay_method,"Filtration/albumin assay, calibration metadata",coded text,Method or unknown,—,D-C,conditional,patient_input,"DET-DQ-004, DET-REV-001",K1 Table11
+lab,egfr_equation,Equation/method identity including version,enum/code,"CKD_EPI_2021_cr/cr_cys, other locally validated, older equation, unknown",—,"D-C, ML-C per contract",conditional,patient_input,"DET-DQ-004, DET-ML-002","K1,N2,R1"
+lab,gfr_indexing,Reported indexed or absolute GFR,enum,indexed_1.73m2/absolute/unknown,—,D-C,conditional,patient_input,"DET-CKD-001, DET-DQ-004",K1 Table11
+lab,derived_from,Source IDs and algorithm version,references,List of matching source observation IDs,—,D-C,conditional,patient_input,"DET-DQ-004, DET-DQ-005","F1,N1,N2"
+lab,reported_or_derived,Result provenance kind,enum,reported/calculated/imported/unknown,—,D-M,required_key,patient_input,"DET-DQ-004, DET-DQ-005",C
+lab,reference_range,Lab range matched to population and assay,range/code,"Source range, unknown",source unit,D-O,optional,patient_input,DET-DQ-001,F1
+lab,critical_flag,Verified source critical result flag,tri-state,true/false/unknown,—,D-C,conditional,patient_input,DET-REV-005,"U2,C"
+lab,order_ref,Order fulfilled (if known),reference,Order ID or null,—,D-C,conditional,patient_input,"DET-ORD-001, DET-ORD-002","F1,F2"
+lab,quality_flags,Derived use-specific validity,set of codes,accepted_screen/category/trend; confounded/censored/invalid/provisional/method_unknown,—,D-M,required_key,patient_input,"DET-DQ-001, DET-DQ-002, DET-DQ-003, DET-DQ-004, DET-DQ-005",C
+lab,rejection_reason,Specimen/result invalidity explanation,coded text,"Source reason, unknown, not applicable",—,D-C,conditional,patient_input,"DET-DQ-001, DET-ORD-003",F1; C
+lab,context_refs,Specific linked clinical context(s) for specimen,references,Context record versions,—,D-C,conditional,patient_input,"DET-REV-008, DET-CNF-002",K1 Table16; A1
+lab,urine_output_rate,Measured urine output or derive volume/time/weight only,decimal,"nonnegative, verified measurement",mL/kg/h,D-C,conditional,patient_input,DET-REV-004,K3
+lab,urine_output_volume,Observed urine amount,decimal,nonnegative,mL,D-C,conditional,patient_input,DET-REV-004,K3
+lab,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+lab,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+lab,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+medication,medication_id,Longitudinal medication fact key,string,Unique ID,—,D-M,required_key,patient_input,"DET-SCR-004, DET-REV-002",F3
+medication,drug_code,Drug ingredient/class or mapped source,coded concept,Governed RxNorm/ATC/local code,—,D-C,conditional,patient_input,"DET-SCR-004, DET-REV-002","K1,U1"
+medication,status,Medication evidence,enum,prescribed/dispensed/reported_taking/stopped/unknown,—,D-C,conditional,patient_input,"DET-SCR-004, DET-REV-002",C
+medication,start_at,Verified start/administration date,date/instant,ISO/unknown,—,D-C; not ML-mandatory,conditional,patient_input,DET-REV-002,K1 PP2.1.4
+medication,end_at,Known cessation date,date/instant,ISO/unknown,—,D-C,conditional,patient_input,DET-SCR-004,U1
+medication,chronic_use,Clinician verified long-term use,tri-state,true/false/unknown,—,D-C,conditional,patient_input,DET-SCR-004,U1 1.1.20
+medication,dose_change_at,Verified dose change,date/instant,ISO/unknown,—,D-O,optional,patient_input,"DET-MON-003, DET-REV-002",K1
+medication,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+medication,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+medication,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+order,order_id,Matching authorized request key,string,Unique ID,—,D-M,required_key,patient_input,"DET-ORD-001, DET-ORD-002, DET-ORD-003",F2
+order,test_code,Requested analyte/test panel code,coded concept,Mapped exact test(s),—,D-M,required_key,patient_input,DET-ORD-001,"F2,C"
+order,status,Request status,enum,draft/active/on_hold/revoked/completed/entered_in_error/unknown,—,D-M,required_key,patient_input,"DET-ORD-001, DET-ORD-002, DET-ORD-003",F2
+order,intent,Request intent,enum,proposal/plan/order/other/unknown,—,D-M,required_key,patient_input,DET-ORD-001,F2
+order,authored_at,Order date / availability,instant,ISO,—,D-M,required_key,patient_input,"DET-ORD-001, DET-DQ-002",F2
+order,scheduled_at,Known appointment or planned date,date/instant,ISO/null/unknown,—,D-C,conditional,patient_input,"DET-ORD-001, DET-MON-005",F2
+order,appointment_id,Distinct booking/execution record identifier,reference,Appointment or task ID or null,—,D-C,conditional,patient_input,"DET-ORD-001, DET-ORD-003",F2; C
+order,appointment_status,Current state of booking,enum,proposed/booked/arrived/fulfilled/cancelled/noshow/unknown or governed map,—,D-C,conditional,patient_input,"DET-ORD-001, DET-ORD-003",F2; C
+order,appointment_effective_at,Date/time booking state becomes effective,instant,ISO or unknown,—,D-C,conditional,patient_input,"DET-ORD-001, DET-DQ-002",C
+order,collected_at,Specimen collected date,instant/date,ISO/null/unknown,—,D-C,conditional,patient_input,DET-ORD-002,"F1,F2"
+order,completed_at,Task/service performed date,instant/date,ISO/null/unknown,—,D-C,conditional,patient_input,DET-ORD-002,F2
+order,cancelled_at,Verified cancel/revoke date,instant/date,ISO/null,—,D-C,conditional,patient_input,DET-ORD-003,F2
+order,cancel_reason,Cancellation/rejection explanation,coded text,Known reason/unknown,—,D-C,conditional,patient_input,DET-ORD-003,F2
+order,replacement_order_id,Authorized replacement,reference,Order ID or null,—,D-C,conditional,patient_input,DET-ORD-003,F2
+order,requester_id,Who authorized test,reference,Authorized clinician/org or unknown,—,D-C,conditional,patient_input,DET-ORD-001,F2
+order,claim_ref,Related billing record if available,reference,Claim ID or null,—,D-O,optional,patient_input,"DET-GAP-003, DET-ORD-002","Q1,C"
+order,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+order,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+order,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+care_plan,plan_id,Follow-up task or signed plan,string,Unique ID,—,D-M,required_key,patient_input,"DET-MON-003, DET-MON-004, DET-MON-005","F3,C"
+care_plan,test_type,Component being monitored,enum/code,GFR/UACR/confirmatory_GFR/confirmatory_ACR/AKI_followup/other,—,D-M,required_key,patient_input,"DET-MON-003, DET-MON-004",C
+care_plan,reason,Clinical requirement/reason,coded text,initial/routine/confirmation/post_AKI/med_monitoring/clinician_defined,—,D-M,required_key,patient_input,"DET-MON-004, DET-CNF-004",C
+care_plan,anchor_at,Approved date anchor for recurrence or follow-up,date,ISO or unknown,—,D-C,conditional,patient_input,"DET-MON-004, DET-MON-006",C
+care_plan,frequency,Approved cadence,integer/structured,tests/year or interval calendar months/days + unit; unknown,mixed,D-C,conditional,patient_input,"DET-MON-002, DET-MON-003, DET-MON-004","K1,C"
+care_plan,due_at,"Clinician-set due date, not autogenerated clinical deadline",date,ISO/null,—,D-C,conditional,patient_input,"DET-MON-004, DET-MON-005",C
+care_plan,valid_period,Plan effective start/end,period,ISO dates,—,D-M,required_key,patient_input,"DET-MON-003, DET-DQ-002",C
+care_plan,approved_by,Review and authorization,reference,Verified clinician ID,—,D-C,conditional,patient_input,DET-MON-003,C
+care_plan,override_reason,"Signed reason for different cadence, deferred testing/goals",coded text,"Clinical justification, unknown",—,D-C,conditional,patient_input,"DET-MON-003, DET-MON-005",C
+care_plan,status,Plan/task state,enum,active/completed/cancelled/deferred/unknown,—,D-M,required_key,patient_input,"DET-MON-005, DET-EVT-001",C
+care_plan,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+care_plan,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+care_plan,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+review,review_id,Human adjudication ID,string,Unique ID,—,D-M,required_key,agent_output,"DET-RT-001, DET-EVT-001",C
+review,finding_ref,Finding(s) reviewed,references,Stable finding ID(s),—,D-M,required_key,agent_output,DET-EVT-001,C
+review,reviewer_id,Authorized clinician/data steward,reference,Authenticated role/ID,—,D-M,required_key,agent_output,DET-RT-001,C
+review,disposition,Review outcome,enum,accepted/confirmed/refuted/needs_more_data/deferred/resolved/reopened/unknown,—,D-C,conditional,agent_output,"DET-CKD-005, DET-EVT-001",C
+review,reason,Decision/uncertainty and rationale,coded text,Free text + reason code,—,D-C,conditional,agent_output,DET-EVT-001,C
+review,reviewed_at,Review time,instant,ISO,—,D-M,required_key,agent_output,"DET-DQ-002, DET-EVT-001",C
+review,escalation_level,Clinical workflow label,enum,routine/review/expedited/urgent/unknown,—,D-C,conditional,agent_output,"DET-REV-005, DET-RT-001",C
+review,next_followup_at,Authorized follow-up target,date/instant,ISO/unknown,—,D-C,conditional,agent_output,"DET-MON-005, DET-EVT-001",C
+review,validated_kfre_5y,"Externally verified risk output, optional",decimal+metadata,0..100 or unknown,%,"D-O, X for current ML",optional,agent_output,"DET-REV-006, DET-REV-007","K1 PP2.2.1,U1"
+review,risk_model_metadata,"Equation/version/population/calibration, input snapshot",structured,"Validated external model reference, no inferred value",—,D-C when risk used,conditional,agent_output,"DET-REV-006, DET-REV-007","K1,U1"
+ml,prior_target_event,Known model-defined progression before prediction date,tri-state,true/false/unknown,—,"ML-M,D-C",conditional,ML_boundary_separate,DET-ML-001,P1
+ml,prior_target_event_at,Verified endpoint event date,date/instant,ISO/null/unknown,—,"ML-C,D-C",conditional,ML_boundary_separate,"DET-ML-001, DET-DQ-002",P1
+ml,target_definition_version,Owner-approved endpoint definition,string,Version/hash of ML protocol,—,"ML-M,D-C",conditional,ML_boundary_separate,DET-ML-001,P1
+ml,prediction_at,Reference prediction time,instant/date,ISO,—,"ML-M,D-C",conditional,ML_boundary_separate,DET-ML-002,P1
+ml,observation_start_at,Owner's month-0 anchor,date,"prediction_at minus 12 calendar months, subject to owner",—,"ML-M,D-C",conditional,ML_boundary_separate,DET-ML-002,P1
+ml,required_point_dates,Required 0/6/12 dates per contract,array dates,3 distinct approved anchors,—,"ML-M,D-C",conditional,ML_boundary_separate,DET-ML-002,P1
+ml,point_mapping_version,Eligibility contract/window policy,reference/version,"Approved version, not configured until signed",—,"ML-M,D-C",conditional,ML_boundary_separate,DET-ML-002,P1
+ml,baseline_features,Owner-supplied feature payload schema,typed object,37-predictor contract not assumed; explicit unknowns,per feature,"ML-C,D-C at interface",conditional,ML_boundary_separate,DET-ML-003,P1
+ml,eligibility_function_version,Authoritative function identifier,string,Version or unavailable,—,"ML-M,D-C",conditional,ML_boundary_separate,DET-ML-003,P1
+ml,eligibility_result,Versioned external determination,enum+reason,eligible/not_eligible/pending/unresolved,—,"ML-M,D-C",conditional,ML_boundary_separate,DET-ML-003,P1
+access,access_barrier,Documented scheduling/transport/cost/availability/communication barrier,coded concept,"Known barrier, unknown, prefer not to say",—,D-O,optional,patient_input,"DET-GAP-003, DET-RT-001","K1 §1.1.1,C"
+access,patient_preference,Consent/preferences for contacting and follow-up,coded text,Documented preference/refusal/unknown,—,D-C,conditional,patient_input,"DET-CTX-001, DET-RT-001","K1 §5.5,C"
+access,patient_id,Foreign key to patients,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+access,event_id,FK to immutable event envelope,string,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+access,missing_reasons,Reason map for unknown values,object,nonempty ID or reason map,—,engineering addition,required_key,patient_input,DET-DQ-002,contract v0.1
+event,event_id,Unique immutable ingestion key,string,Source identifier/version or generated dedup key,—,D-M,required_key,patient_input,"DET-EVT-001, DET-DQ-003",C
+event,patient_id,Patient linkage,string,Verified patient ID,—,D-M,required_key,patient_input,"DET-EVT-001, DET-DQ-001",C
+event,event_type,Relevant message type,enum,registration/condition/lab_result/lab_corrected/medication/order/order_complete/order_cancel/status_change/tick/policy_update,—,D-M,required_key,patient_input,DET-EVT-001,C
+event,source_id,Source system reference,string,Verified source ID,—,D-M,required_key,patient_input,"DET-DQ-001, DET-DQ-003",C
+event,resource_id,Canonical source record ID,string,Nonempty,—,D-M,required_key,patient_input,DET-DQ-003,"F3,C"
+event,version_id,Source revision,string,Nonempty version; explicit unknown if source lacks,—,D-M,required_key,patient_input,DET-DQ-003,"F3,C"
+event,supersedes_id,Earlier version link,reference,Prior source version or null,—,D-C,conditional,patient_input,DET-DQ-003,"F3,C"
+event,effective_at,Clinical event date/time,instant/date,ISO/precision,—,D-M,required_key,patient_input,DET-DQ-002,"F1,F3"
+event,received_at,Agent ingestion timestamp,instant,ISO UTC,—,D-M,required_key,patient_input,"DET-DQ-002, DET-EVT-001",C
+event,available_at,When validated fact becomes available to evaluator,instant,ISO UTC,—,D-M,required_key,patient_input,DET-DQ-002,C
+event,content_hash,Immutable normalized payload digest,string,SHA-256 or approved digest,—,D-M,required_key,patient_input,DET-DQ-003,C
+event,validation_state,Input validation outcome,enum,accepted/quarantined/conflict/awaiting_review,—,D-M,required_key,patient_input,"DET-DQ-001, DET-EVT-001",C
+assessment,assessment_id,Evaluation run identifier,string,Unique ID,—,D-M,required_key,agent_output,"DET-EVT-001, DET-RT-001",C
+assessment,as_of_at,Knowledge/reference cutoff,instant,ISO UTC,—,D-M,required_key,agent_output,"DET-DQ-002, DET-EVT-001",C
+assessment,rule_version,Released catalog revision,string,Version/hash,—,D-M,required_key,agent_output,DET-EVT-001,C
+assessment,policy_profile,Approved guideline jurisdiction and local settings,string/ref,KDIGO/ADA+authorized local profile; NICE separate,—,D-M,required_key,agent_output,"DET-MON-003, DET-REV-007",C
+assessment,snapshot_hash,Canonical as-of patient snapshot digest,string,Hash,—,D-M,required_key,agent_output,"DET-ML-003, DET-EVT-001",C
+finding,finding_id,Stable patient/task/rule episode key,string,Unique ID,—,D-M,required_key,agent_output,DET-EVT-001,C
+finding,rule_id,Triggered rule,string,DET-prefixed ID,—,D-M,required_key,agent_output,DET-RT-001,C
+finding,status,Result and lifecycle,enum/set,rule output; open/acknowledged/resolved/superseded/deferred/reopened,—,D-M,required_key,agent_output,DET-EVT-001,C
+finding,evidence_refs,Source/version refs and rule facts,array,Immutable refs,—,D-M,required_key,agent_output,"DET-RT-001, DET-DQ-003",C
+finding,missing_reasons,Explicit unresolved input reasons,array,unknown/not_recorded/pending/unavailable/invalid etc.,—,D-C,conditional,agent_output,"DET-GAP-003, DET-RT-001",C
+finding,last_valid_at,Task component last valid specimen,date/instant,ISO/unknown,—,D-C,conditional,agent_output,DET-MON-004,C
+finding,due_at,Calculated approved due date,date,ISO/null,—,D-C,conditional,agent_output,DET-MON-005,C
+finding,routes,Non-exclusive destinations,set enum,§14 routes,—,D-M,required_key,agent_output,DET-RT-001,C
+finding,recommended_action,Authorized review recommendation,string/code,Rule action and next step,—,D-M,required_key,agent_output,DET-RT-001,C
+finding,owner_reference,Responsible authorized review role/individual,reference,Valid clinician/team/data steward reference or unresolved,—,D-C,conditional,agent_output,"DET-RT-001, DET-REV-005",C
+finding,task_episode_key,Reason-specific interval/episode key,string,Stable patient/test/task episode identifier,—,D-M,required_key,agent_output,"DET-EVT-001, DET-RT-001",C
+finding,created_updated_at,Versioned creation and update timestamps,instants,ISO UTC,—,D-M,required_key,agent_output,DET-EVT-001,C
+finding,next_reassessment_at,Next due/threshold/periodic check,instant/date,ISO/null,—,D-C,conditional,agent_output,DET-EVT-001,C
+clinical_observation,observation_id,Raw dated clinical measurement (event holds dates),string,see schema,source unit,engineering extension,required_key,patient_input,ML contract,team brief
+clinical_observation,patient_id,Raw dated clinical measurement (event holds dates),string,see schema,source unit,engineering extension,required_key,patient_input,ML contract,team brief
+clinical_observation,event_id,Raw dated clinical measurement (event holds dates),string,see schema,source unit,engineering extension,required_key,patient_input,ML contract,team brief
+clinical_observation,code,Raw dated clinical measurement (event holds dates),string,see schema,source unit,engineering extension,required_key,patient_input,ML contract,team brief
+clinical_observation,value,Raw dated clinical measurement (event holds dates),"['number', 'string', 'null']",see schema,source unit,engineering extension,required_key,patient_input,ML contract,team brief
+clinical_observation,unit,Raw dated clinical measurement (event holds dates),"['string', 'null']",see schema,source unit,engineering extension,required_key,patient_input,ML contract,team brief
+clinical_observation,status,Raw dated clinical measurement (event holds dates),enum,"['final', 'preliminary', 'corrected', 'invalid', 'unknown']",source unit,engineering extension,required_key,patient_input,ML contract,team brief
+clinical_observation,missing_reason,Raw dated clinical measurement (event holds dates),"['string', 'null']",see schema,source unit,engineering extension,required_key,patient_input,ML contract,team brief

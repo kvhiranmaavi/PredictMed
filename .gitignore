@@ -1,22 +1,45 @@
+# Python environments and caches
 .venv/
+venv/
+env/
 __pycache__/
+*.pyc
+.pytest_cache/
 .ruff_cache/
-runs/
+.DS_Store
+
+# Secrets and local databases
+.env*
+*.db
+*.db-*
+*.sqlite*
+*.dump
+
+# Private datasets and model artifacts
+data/
+models/
 PredictMed_Dataset*/
 *.zip
 *.joblib
-*.csv
-*.xlsx
-
-# Private local research inputs and outputs
-reference_run/
-audit/
-corrections/*
-!corrections/*.py
 *.npz
 *.npy
+*.xlsx
+*.csv
+!docs/fields.csv
+!schemas/data_dictionary.csv
+!tests/detection/scenario_specifications.csv
+
+# Private research outputs
+runs/
+reference_run/
+audit/
+results/detection/
+predictMed/backend/validation/
 *.log
 evaluation.json
 evaluation.md
-.env*
+
+# Correction scripts
+corrections/*
+!corrections/*.py
 corrections/report.py

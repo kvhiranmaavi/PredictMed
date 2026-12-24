@@ -1,0 +1,25 @@
+{
+  "status": "provisional",
+  "model_type": "RSF",
+  "engineered_predictor_count": 37,
+  "historical_months": 12,
+  "required_relative_months": [
+    0,
+    6,
+    12
+  ],
+  "minimum_distinct_valid_egfr": 3,
+  "prediction_horizon_months": 12,
+  "window_tolerance_days": null,
+  "irregular_interval_policy": "unvalidated",
+  "required_feature_manifest": null,
+  "per_feature_missing_policy": null,
+  "target_definition_version": null,
+  "eligibility_function_version": null,
+  "missing_uacr_alone_blocks_prediction": false,
+  "missing_historical_creatinine_alone_blocks_prediction": false,
+  "missing_medication_start_alone_blocks_prediction": false,
+  "default_candidate_status": "pending",
+  "clinical_policy_status": "draft_research_only",
+  "timezone": "Asia/Kolkata"
+}

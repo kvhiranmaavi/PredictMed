@@ -1,0 +1,117 @@
+{
+  "generator_version": "1.0.0-stage-a",
+  "seed": 42,
+  "default_as_of_date": "2026-12-22",
+  "timezone": "Asia/Kolkata",
+  "batch": "all",
+  "data_origin": "synthetic_functional_not_population",
+  "agent_input": false,
+  "test_controls_only": [
+    {
+      "kind": "INGRESS_REPLAY",
+      "mock_only": false,
+      "patient_id": "SYN-P00132",
+      "expected_output_ref": "T065-V01-C02",
+      "event_id": "SYN-P00132-E-018",
+      "repeat_count": 1,
+      "description": "Resend the exact payload/version; do not duplicate canonical unique event row."
+    },
+    {
+      "kind": "PRIOR_WORK_ITEM_STATE",
+      "patient_id": "SYN-P00145",
+      "expected_output_ref": "T075-V01-C01",
+      "source": "test_harness_only",
+      "state": "open",
+      "rule_id": "DET-REV-006",
+      "episode_key": "SYN-P00145-REVIEW",
+      "description": "Preexisting clinical review work item; expected handover/audit, not new outreach."
+    },
+    {
+      "kind": "PRIOR_WORK_ITEM_STATE",
+      "patient_id": "SYN-P00146",
+      "expected_output_ref": "T075-V02-C01",
+      "source": "test_harness_only",
+      "state": "open",
+      "rule_id": "DET-REV-006",
+      "episode_key": "SYN-P00146-REVIEW",
+      "description": "Preexisting clinical review work item; expected handover/audit, not new outreach."
+    },
+    {
+      "expected_output_ref": "T077-V01-C01",
+      "patient_id": "SYN-P00148",
+      "kind": "ML_TEST_DOUBLE",
+      "mock_only": true,
+      "target_definition_version": "MOCK-ENDPOINT-v1",
+      "prior_target_event": true,
+      "prior_target_event_at": "2026-09-01",
+      "function_result": null
+    },
+    {
+      "expected_output_ref": "T079-V01-C01",
+      "patient_id": "SYN-P00150",
+      "kind": "ML_TEST_DOUBLE",
+      "mock_only": true,
+      "target_definition_version": "MOCK-ENDPOINT-v1",
+      "prior_target_event": false,
+      "function_result": null
+    },
+    {
+      "expected_output_ref": "T081-V01-C01",
+      "patient_id": "SYN-P00152",
+      "kind": "ML_TEST_DOUBLE",
+      "mock_only": true,
+      "target_definition_version": "MOCK-ENDPOINT-v1",
+      "prior_target_event": false,
+      "baseline_contract": "MOCK-PASS",
+      "eligibility_function_version": "MOCK-ELIGIBILITY-v1",
+      "function_result": {
+        "status": "eligible",
+        "reason": "MOCK_APPROVED_FOR_ROUTE_TEST"
+      }
+    },
+    {
+      "expected_output_ref": "T082-V01-C01",
+      "patient_id": "SYN-P00153",
+      "kind": "ML_TEST_DOUBLE",
+      "mock_only": true,
+      "target_definition_version": "MOCK-ENDPOINT-v1",
+      "prior_target_event": false,
+      "baseline_contract": "MOCK-PASS",
+      "function_result": null,
+      "function_availability": "unavailable"
+    },
+    {
+      "expected_output_ref": "T083-V01-C01",
+      "patient_id": "SYN-P00154",
+      "kind": "ML_TEST_DOUBLE",
+      "mock_only": true,
+      "target_definition_version": "MOCK-ENDPOINT-v1",
+      "prior_target_event": false,
+      "eligibility_function_version": "MOCK-ELIGIBILITY-v1",
+      "function_result": {
+        "status": "not_eligible",
+        "reason": "MOCK_UNSUPPORTED_BASELINE"
+      }
+    },
+    {
+      "kind": "PAYER_PERIOD_CONTEXT",
+      "patient_id": "SYN-P00160",
+      "expected_output_ref": "T089-V01-C01",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "source": "mock_payer_context",
+      "description": "Claim inside this illustrative reporting period does not change clinical due date."
+    },
+    {
+      "kind": "EXTERNAL_KFRE_CONTEXT",
+      "patient_id": "SYN-P00161",
+      "expected_output_ref": "T090-V01-C01",
+      "observation_event_id": "SYN-P00161-E-023",
+      "approved_local_threshold_percent": 5,
+      "threshold_operator": ">",
+      "horizon_years": 5,
+      "method_version": "MOCK_EXTERNAL_VERIFIED_KFRE",
+      "description": "Draft test profile only; local approval unresolved. Not ML output or RSF substitute."
+    }
+  ]
+}

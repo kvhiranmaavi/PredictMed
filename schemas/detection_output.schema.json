@@ -1,0 +1,220 @@
+{
+  "type": "object",
+  "properties": {
+    "assessment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "patient_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "policy_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshot_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "clinical_assessment": {
+      "type": "object",
+      "properties": {
+        "risk_indication": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ckd_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chronicity_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acute_review_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gfr_category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "albuminuria_category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "finding_id",
+              "rule_id",
+              "status",
+              "evidence_refs",
+              "recommended_action"
+            ],
+            "properties": {
+              "finding_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rule_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "recommended_action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "due_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "missing_reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "risk_indication",
+        "ckd_status",
+        "chronicity_status",
+        "acute_review_status",
+        "gfr_category",
+        "albuminuria_category",
+        "findings"
+      ],
+      "additionalProperties": false
+    },
+    "prediction_eligibility": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_eligible",
+            "insufficient_history",
+            "unresolved",
+            "candidate",
+            "pending",
+            "safety_hold",
+            "eligible"
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eligibility_function_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid_egfr_measurements": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "status",
+        "reason_codes",
+        "model_version",
+        "eligibility_function_version",
+        "valid_egfr_measurements"
+      ],
+      "additionalProperties": false
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "ML_PREDICTION",
+          "SCREENING_REVIEW",
+          "TESTING_GAP_REVIEW",
+          "OVERDUE_TEST_REVIEW",
+          "PENDING_TEST_FOLLOWUP",
+          "INSUFFICIENT_HISTORY",
+          "CLINICAL_REVIEW",
+          "ALTERNATIVE_CARE_PATHWAY",
+          "DATA_QUALITY_REVIEW",
+          "NO_ACTION_REQUIRED"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "human_review_required": {
+      "type": "boolean"
+    },
+    "next_reassessment_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "assessment_id",
+    "patient_id",
+    "as_of_at",
+    "policy_profile",
+    "rule_version",
+    "snapshot_hash",
+    "clinical_assessment",
+    "prediction_eligibility",
+    "routes",
+    "human_review_required",
+    "next_reassessment_at"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Detection response contract draft"
+}

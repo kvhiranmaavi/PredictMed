@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PredictMed Detection integration request, synthetic prototype v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "interface_version",
+    "request_id",
+    "patient_id",
+    "as_of_at",
+    "trigger",
+    "patient_bundle"
+  ],
+  "properties": {
+    "interface_version": {
+      "const": "detection-integration-v1"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^(?:SYN-[A-Za-z0-9_-]+|PM-B-[0-9]{4})$"
+    },
+    "as_of_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "policy_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trigger": {
+      "enum": [
+        "manual",
+        "record_changed",
+        "scheduled_reassessment"
+      ]
+    },
+    "trigger_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "patient_bundle": {
+      "type": "object",
+      "description": "Exactly one patient's complete versioned canonical bundle; validated separately against patient_dataset.schema.json."
+    }
+  },
+  "if": {
+    "properties": {
+      "trigger": {
+        "const": "record_changed"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "trigger_event_id"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "trigger_event_id"
+      ]
+    }
+  }
+}
